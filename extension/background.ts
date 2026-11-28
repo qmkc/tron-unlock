@@ -4,11 +4,6 @@ import { createStorage } from '@/core/storage';
 
 import { registerHandlers } from './messaging/messenger';
 
-export interface ExtensionMessages {
-  TOGGLE_MUTE: [{ muted: boolean }, { success: boolean }];
-  GET_MUTE_STATUS: [{}, { muted: boolean }];
-}
-
 const panelStore = createStorage({ namespace: 'mk-panel' });
 
 chrome.runtime.onInstalled.addListener((opt) => {
@@ -30,7 +25,7 @@ chrome.action.onClicked.addListener(async (tab) => {
 
   const placement = await panelStore.get('placement', 'web');
 
-  if (placement === 'plugin') {
+  if (placement === 'plugin' && chrome.sidePanel) {
     await chrome.sidePanel.open({ tabId: tab.id });
     return;
   }

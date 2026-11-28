@@ -7,5 +7,5 @@ export type ExamI18nType = typeof examI18n;
 export type ExamGroupI18nType = ExamI18nType['zh_TW']['groups'];
 
 export const createExamFeatureModule = (tab: TabBuilder) => {
-  tab.withI18n(examI18n).group('misc', (group) => createExamMiscPlugins(group));
+  tab.withI18n(examI18n).group('misc', createExamMiscPlugins);
 };

@@ -47,36 +47,6 @@ export const createHumanLikePointerBehavior = (
     );
   };
 
-  // const emitScroll = () => {
-  //   target.dispatchEvent(
-  //     new WheelEvent('wheel', { bubbles: true, deltaY: rand(-120, 120) }),
-  //   );
-  // };
-
-  // const emitKey = () => {
-  //   const el = target.activeElement ?? target;
-  //   const key = pick(['Shift', 'Control', 'Alt']);
-
-  //   el.dispatchEvent(
-  //     new KeyboardEvent('keydown', {
-  //       key,
-  //       bubbles: true,
-  //     }),
-  //   );
-
-  //   setTimeout(
-  //     () => {
-  //       el.dispatchEvent(
-  //         new KeyboardEvent('keyup', {
-  //           key,
-  //           bubbles: true,
-  //         }),
-  //       );
-  //     },
-  //     rand(30, 120),
-  //   );
-  // };
-
   const step = () => {
     if (stopped) return;
 
@@ -91,10 +61,6 @@ export const createHumanLikePointerBehavior = (
     pos.y = clamp(pos.y, 0, screenH());
 
     emitMouse();
-
-    // const r = Math.random();
-    // if (r < 0.08) emitScroll();
-    // else if (r < 0.12) emitKey();
   };
 
   const loop = () => {

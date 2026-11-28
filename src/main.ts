@@ -4,7 +4,12 @@ import { initializeFeatures, manager, registry } from './feature';
 import { createPersistingLocalClient } from './ui/panel/client';
 import { mountInlinePanel } from './ui/panel/mount';
 
-import './style';
+import './utils/preact-global-class';
+import './styles/site/global.scss';
+
+if (import.meta.env.DEV) {
+  void import('./styles/dev.scss');
+}
 
 const printArtLog = () => {
   const art = `%c
@@ -28,7 +33,7 @@ const printArtLog = () => {
 };
 
 (async () => {
-  await initializeFeatures();
+  initializeFeatures();
   await manager.setupWatcher();
 
   const panelClient = await createPersistingLocalClient(manager, registry);
@@ -50,11 +55,3 @@ const printArtLog = () => {
 
   printArtLog();
 })();
-
-if (import.meta.env.DEV) {
-  console.log(
-    '%c DevTools Plugin Template %c',
-    'color: #fff; background: linear-gradient(90deg, #ff7e5f, #feb47b); padding: 4px 8px; border-radius: 4px;',
-    '',
-  );
-}

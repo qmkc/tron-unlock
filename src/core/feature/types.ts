@@ -81,7 +81,12 @@ export interface FeatureSnapshot<TConfig extends ConfigData = ConfigData> {
   id: FeatureId;
   category: FeatureCategoryId;
   group?: FeatureGroupId;
+  /** Configured on/off (user override, falling back to `defaultEnabled`) - independent of whether `test` currently matches. */
   enabled: boolean;
+  /** Actually running right now (`enabled && test` passed for the current route). */
+  active: boolean;
+  /** Why `active` is false despite `enabled` being true - for UI to explain a greyed-out toggle. */
+  blockedReason?: string;
   config: TConfig;
   fields: FeatureSchemaField<string, any>[];
 }
@@ -115,6 +120,9 @@ export type Feature<
 
   defaultConfig?: TConfig;
 
+  /** Desired on/off state absent a user override. Defaults to `true`. Independent of `test`. */
+  defaultEnabled?: boolean;
+
   test?:
     | ((
         ctx: FeatureContext<TState, TConfig, FI18n, TI18n>,
@@ -122,9 +130,10 @@ export type Feature<
       ) => MaybePromise<boolean>)
     | RegExp
     | boolean;
+  /** Custom explanation shown when `enabled` is true but `test` fails for the current route. */
+  testReason?: string;
   setup?: (
     ctx: FeatureContext<TState, TConfig, FI18n, TI18n>,
-    value: boolean,
   ) => MaybePromise<CleanupFn<TState, TConfig, FI18n, TI18n> | void>;
 
   fields?: FieldForConfig<TConfig>[];

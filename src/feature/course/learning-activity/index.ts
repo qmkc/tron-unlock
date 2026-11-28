@@ -37,15 +37,12 @@ export const createCourseLearningActivityPlugins = <
   >,
 ) => {
   group.append({
-    id: 'auto-view-video-activity',
-    onEnable: () => hookActivityApi('allow_download'),
-  });
-  group.append({
     id: 'force-allow-forward-seeking',
     onEnable: () => hookActivityApi('allow_forward_seeking'),
   });
   group.append({
     id: 'auto-view-video-activity',
+    onEnable: () => hookActivityApi('allow_download'),
     defaultConfig: {
       playRate: 1.75,
       autoStart: true,

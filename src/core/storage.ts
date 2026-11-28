@@ -255,11 +255,6 @@ export const createStorage = (options: StorageOptions = {}) => {
   };
 };
 
-/**
- * Default storage instance with 'auto' backend and no namespace.
- */
-export const storage = createStorage();
-
 //#region Types
 
 export type StorageBackend =

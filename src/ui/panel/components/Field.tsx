@@ -1,4 +1,7 @@
 import type { FeatureSchemaField } from '@/core/feature/types';
+import { clamp } from '@/utils';
+
+import { memo } from 'preact/compat';
 
 export interface FieldProps {
   field: FeatureSchemaField<string, any>;
@@ -41,20 +44,15 @@ const clampNumber = (
   n: number,
   min: number | undefined,
   max: number | undefined,
-) => {
-  let v = n;
-  if (min !== undefined) v = Math.max(min, v);
-  if (max !== undefined) v = Math.min(max, v);
-  return v;
-};
+) => clamp(n, min ?? -Infinity, max ?? Infinity);
 
-export const Field = ({
+export const Field = memo(function Field({
   field,
   label,
   description,
   value,
   onChange,
-}: FieldProps) => {
+}: FieldProps) {
   const fieldLabel = label ?? field.key;
 
   if (field.type === 'toggle') {
@@ -160,4 +158,4 @@ export const Field = ({
       />
     </label>
   );
-};
+});

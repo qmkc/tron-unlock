@@ -1,0 +1,49 @@
+body {
+  min-width: unset !important;
+}
+
+.main-content {
+  padding: 0 1rem;
+}
+
+.mk-component {
+  box-sizing: border-box;
+
+  &:is(p, h1, h2, h3, h4, h5, h6, input, select) {
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font-family: inherit;
+  }
+
+  &:is(button) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    text-align: inherit;
+    cursor: pointer;
+  }
+
+  &:is(h1, h2, h3, h4, h5, h6) {
+    font-weight: bold;
+  }
+
+  @each $tag,
+    $size in (h1: 2em, h2: 1.5em, h3: 1.17em, h4: 1em, h5: 0.83em, h6: 0.67em)
+  {
+    &:is(#{$tag}) {
+      font-size: $size;
+    }
+  }
+}
+
+.mk-hide-scroll,
+[class*='mk-hide-scroll-'] {
+  overflow: hidden;
+  visibility: visible;
+  padding-right: 14px;
+}

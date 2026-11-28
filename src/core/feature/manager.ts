@@ -28,7 +28,7 @@ export const getRouteSnapshot = (): RouteSnapshot => ({
 export class FeatureManager {
   #cleanups = new Map<string, CleanupFn>();
   #running = new Set<FeatureId>();
-  #states = new Map<string, any>();
+  #testResults = new Map<FeatureId, boolean>();
   #configs = new Map<string, any>();
   #overrides = new Map<FeatureId, boolean>();
   #lastRoute: RouteSnapshot | null = null;
@@ -65,14 +65,24 @@ export class FeatureManager {
   }
 
   getSnapshot(): FeatureSnapshot[] {
-    return this.registry.getAll().map((feature) => ({
-      id: feature.id,
-      category: feature.category,
-      group: feature.group,
-      enabled: this.#overrides.get(feature.id) ?? this.#running.has(feature.id),
-      config: this.#configs.get(feature.id) ?? feature.defaultConfig ?? {},
-      fields: feature.fields ?? [],
-    }));
+    return this.registry.getAll().map((feature) => {
+      const enabled = this.#desiredEnabled(feature);
+      const active = this.#running.has(feature.id);
+      const testPassed = this.#testResults.get(feature.id) ?? true;
+
+      return {
+        id: feature.id,
+        category: feature.category,
+        group: feature.group,
+        enabled,
+        active,
+        blockedReason: !testPassed
+          ? this.#describeBlockedReason(feature)
+          : undefined,
+        config: this.#configs.get(feature.id) ?? feature.defaultConfig ?? {},
+        fields: feature.fields ?? [],
+      };
+    });
   }
 
   async setEnabled(id: FeatureId, enabled: boolean | null) {
@@ -80,9 +90,9 @@ export class FeatureManager {
     else this.#overrides.set(id, enabled);
 
     const feature = this.registry.get(id);
-    const changed = feature ? await this.#syncFeature(feature) : false;
+    if (feature) await this.#syncFeature(feature);
 
-    if (changed) this.#bus.emit({ id });
+    this.#bus.emit({ id });
   }
 
   async setConfig(id: FeatureId, patch: Partial<ConfigData>) {
@@ -104,10 +114,12 @@ export class FeatureManager {
   async update(currentRoute: RouteSnapshot) {
     this.#lastRoute = currentRoute;
 
+    const changedIds: FeatureId[] = [];
     for (const feature of this.registry.getAll()) {
-      const changed = await this.#syncFeature(feature);
-      if (changed) this.#bus.emit({ id: feature.id });
+      if (await this.#syncFeature(feature)) changedIds.push(feature.id);
     }
+
+    for (const id of changedIds) this.#bus.emit({ id });
   }
 
   /** Returns whether the feature's running state actually flipped. */
@@ -116,11 +128,14 @@ export class FeatureManager {
 
     const context = this.#createContext(feature, this.#lastRoute);
 
-    const shouldEnable = await this.#matchRoute(
+    const testPassed = await this.#evaluateTest(
       feature,
       context,
       this.#lastRoute,
     );
+    this.#testResults.set(feature.id, testPassed);
+
+    const shouldEnable = this.#desiredEnabled(feature) && testPassed;
     const isRunning = this.#running.has(feature.id);
 
     if (shouldEnable && !isRunning) {
@@ -139,7 +154,7 @@ export class FeatureManager {
     context: FeatureContext<any, any, any>,
   ) {
     if (feature.setup) {
-      const cleanup = await feature.setup(context, true);
+      const cleanup = await feature.setup(context);
       if (cleanup) this.#cleanups.set(feature.id, cleanup);
     }
 
@@ -172,7 +187,7 @@ export class FeatureManager {
     route: RouteSnapshot,
   ): FeatureContext<any, any, any> {
     return {
-      state: this.#states.get(feature.id) || feature.state || {},
+      state: feature.state || {},
       config: this.#configs.get(feature.id) || feature.defaultConfig || {},
       route,
       i18n: this.registry.i18n.getGroupI18nContext(
@@ -183,15 +198,16 @@ export class FeatureManager {
     };
   }
 
-  async #matchRoute(
+  /** Configured on/off - user override, falling back to the feature's `defaultEnabled`. Doesn't consider `test`. */
+  #desiredEnabled(feature: AnyFeature): boolean {
+    return this.#overrides.get(feature.id) ?? feature.defaultEnabled ?? true;
+  }
+
+  async #evaluateTest(
     feature: AnyFeature,
     context: FeatureContext<any, any, any>,
     route: RouteSnapshot,
   ): Promise<boolean> {
-    if (this.#overrides.has(feature.id)) {
-      return this.#overrides.get(feature.id)!;
-    }
-
     const test = feature.test;
 
     if ((test ?? true) === true) return true;
@@ -200,5 +216,14 @@ export class FeatureManager {
     if (typeof test === 'function') return await test(context, route);
 
     return false;
+  }
+
+  #describeBlockedReason(feature: AnyFeature): string {
+    if (feature.testReason) return feature.testReason;
+
+    const test = feature.test;
+    if (test instanceof RegExp) return `目前頁面不符合路徑規則：${test}`;
+
+    return '目前頁面不符合此功能的啟用條件';
   }
 }

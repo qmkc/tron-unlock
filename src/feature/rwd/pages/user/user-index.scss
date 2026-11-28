@@ -1,0 +1,163 @@
+@use 'shared/index' as *;
+$bp-dashboard: 850px;
+$bp-sidebar: 768px;
+$bp-sm: 650px;
+
+$right-frame-w: 320px;
+
+$ease-fast: 0.2s ease-in-out;
+
+.user-dashboard {
+  .content.row {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 !important;
+    width: auto !important;
+    max-width: 100% !important;
+
+    > .left-frame {
+      flex: 1 1 auto !important;
+      width: auto !important;
+      min-width: 0 !important;
+      float: none !important;
+    }
+
+    > .right-frame {
+      flex: 0 0 $right-frame-w !important;
+      width: $right-frame-w !important;
+      float: none !important;
+    }
+
+    @include below($bp-dashboard) {
+      flex-direction: column !important;
+
+      > .left-frame,
+      > .right-frame {
+        flex: none !important;
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+    }
+  }
+
+  // 動態、最新內容 btns -> 動態
+  .latest-visit-course, // 最近造訪
+  .latest-todo-list,  // 代辦事項
+  .latest-bulletins, // 最新公告
+  // 動態、最新內容 btns -> 最新內容
+  .active-homework, // 進行中的作業
+  .latest-materials, // 最新教材
+  .latest-topics // 最新討論
+  {
+    min-height: unset;
+
+    .title {
+      display: inline-block;
+    }
+
+    > .topic,
+    > [class$='-list'] {
+      margin-top: 1rem !important;
+
+      .course,
+      .course-name-area {
+        border-bottom: unset !important;
+        padding: 6px !important;
+        border-radius: 8px;
+
+        transition:
+          transform $ease-fast,
+          box-shadow $ease-fast,
+          background-color $ease-fast;
+
+        &:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 2px 6px #0000000f;
+          background-color: #f5f5f5;
+        }
+
+        .summary .left-info .summary-text {
+          width: auto !important;
+        }
+      }
+    }
+  }
+}
+
+// right-frame -> latest-visit-course > visited-course-list
+.latest-visit-course {
+  .visited-course-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+    margin-top: 2px !important;
+
+    @include below($bp-dashboard) {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @include below($bp-sm) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .visited-course {
+    margin: unset !important;
+
+    &,
+    > a {
+      display: flex;
+      align-items: center;
+    }
+
+    > a {
+      width: 100%;
+      padding: 6px;
+      border-radius: 8px;
+      transition:
+        transform $ease-fast,
+        box-shadow $ease-fast,
+        background-color $ease-fast;
+
+      :not(span.course-name) {
+        transition: color $ease-fast;
+      }
+
+      &:hover,
+      &:focus-visible {
+        background-color: #f5f5f5;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 6px #0000000f;
+
+        :not(span.course-name) {
+          color: #444 !important;
+        }
+      }
+    }
+  }
+
+  // official: .user-dashboard .visited-course-list .visited-course .course-cover
+  // official: .course-cover > img { width: 140px; height: 76px; }
+  .course-cover {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    width: 40% !important;
+    max-width: 140px !important;
+    max-height: 76px !important;
+    margin: unset !important;
+
+    > img {
+      width: 100% !important;
+      height: auto !important;
+      aspect-ratio: 140 / 76;
+      object-fit: cover;
+    }
+  }
+
+  // official: .user-dashboard .visited-course-list .visited-course .course-info
+  .course-info {
+    width: 60% !important;
+  }
+}

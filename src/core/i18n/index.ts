@@ -2,6 +2,18 @@ import { skipHookFunc } from '@/hook';
 import { format } from '@/utils/format';
 import { isDict } from '@/utils/type';
 
+/** Recursively merges `source` into `target`, giving `source` priority on conflicts. */
+export const deepMerge = (target: unknown, source: unknown): unknown => {
+  if (!isDict(target) || !isDict(source)) return source;
+
+  const output: Record<string, unknown> = { ...target };
+  for (const key of Object.keys(source)) {
+    output[key] =
+      key in target ? deepMerge(target[key], source[key]) : source[key];
+  }
+  return output;
+};
+
 export const SUPPORTED_LANGUAGES = {
   en: 'English',
   zh_TW: '中文（繁體）',
@@ -112,13 +124,19 @@ export class I18nContext<T extends BaseTranslations<unknown>> {
     this.translations = translations;
   }
 
+  /** The translation dict for the current language, falling back to `DEFAULT_LOCALE`. */
+  get currentDict(): T[typeof DEFAULT_LOCALE] | undefined {
+    const lang = this.#manager.currentLanguage;
+    return (this.translations[lang] ?? this.translations[DEFAULT_LOCALE]) as
+      | T[typeof DEFAULT_LOCALE]
+      | undefined;
+  }
+
   t<K extends string & TranslationKeysOf<T>>(
     key: K,
     ...args: unknown[]
   ): GetPathType<T[typeof DEFAULT_LOCALE], K> {
-    const lang = this.#manager.currentLanguage;
-    const targetDict =
-      this.translations[lang] ?? this.translations[DEFAULT_LOCALE];
+    const targetDict = this.currentDict;
 
     const cleanPath = key.replace(/(\{\}|\[\])$/, '');
     const parts = cleanPath.split('.').filter(Boolean);
@@ -151,8 +169,8 @@ export class I18nContext<T extends BaseTranslations<unknown>> {
       const sourceData = src[lang];
       if (namespace) {
         const deepNestedObject = this.#buildDeepObject(namespace, sourceData);
-        target[lang] = this.#deepMerge(target[lang], deepNestedObject);
-      } else target[lang] = this.#deepMerge(target[lang], sourceData);
+        target[lang] = deepMerge(target[lang], deepNestedObject);
+      } else target[lang] = deepMerge(target[lang], sourceData);
     });
   }
 
@@ -172,20 +190,6 @@ export class I18nContext<T extends BaseTranslations<unknown>> {
     }
 
     return root;
-  }
-
-  #deepMerge(target: any, source: any): any {
-    if (!isDict(target) || !isDict(source)) return source;
-
-    const output = { ...target };
-    Object.keys(source).forEach((key) => {
-      if (isDict(source[key])) {
-        if (!(key in target)) output[key] = source[key];
-        else output[key] = this.#deepMerge(target[key], source[key]);
-      } else output[key] = source[key];
-    });
-
-    return output;
   }
 }
 

@@ -61,10 +61,6 @@ export const savePlacement = async (placement: PanelPlacement) => {
   await panelStore.set('placement', placement);
 };
 
-export const saveToggleShortcut = async (shortcut: string) => {
-  await panelStore.set('toggleShortcut', shortcut);
-};
-
 export const saveOverride = async (id: string, value: boolean | null) => {
   const overrides = await getOr('overrides', DEFAULT_STATE.overrides);
   const next = { ...overrides };

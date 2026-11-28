@@ -1,5 +1,5 @@
-import { LEARNING_PLATFORM_DOMAINS } from './const';
-import pkg from './package.json';
+import { LEARNING_PLATFORM_DOMAINS } from './const.ts';
+import pkg from './package.json' with { type: 'json' };
 
 import { defineManifest } from '@crxjs/vite-plugin';
 

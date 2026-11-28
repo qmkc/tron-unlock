@@ -4,7 +4,6 @@
 /// <reference types="jquery" />
 
 import type {} from 'chrome-types';
-import type {} from 'firefox-webext-browser';
 
 declare global {
   interface JQuery<TElement = HTMLElement> {

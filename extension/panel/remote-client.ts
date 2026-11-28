@@ -101,11 +101,9 @@ export const createRemotePanelClient = (): PanelClient => {
     getSnapshot: () => snapshot,
     setEnabled: async (id: FeatureId, enabled) => {
       await request('set-enabled', id, enabled);
-      await refreshSnapshot();
     },
     setConfig: async (id: FeatureId, patch: Partial<ConfigData>) => {
       await request('set-config', id, patch);
-      await refreshSnapshot();
     },
     onChange: (listener) => {
       listeners.add(listener);

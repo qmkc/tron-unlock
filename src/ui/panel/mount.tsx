@@ -1,5 +1,5 @@
 import { ENV, Environment } from '@/utils/base';
-import { doc } from '@/utils/dom';
+import { createElement, doc } from '@/utils/dom';
 
 import type { PanelClient } from './client';
 import { PanelApp } from './PanelApp';
@@ -57,12 +57,14 @@ const appendWhenBodyReady = (el: HTMLElement) => {
 export const mountInlinePanel = async (
   client: PanelClient,
 ): Promise<InlinePanelHandle> => {
-  const host = doc.createElement('div');
+  const host = createElement('div');
   host.id = 'mk-panel-container';
   appendWhenBodyReady(host);
 
-  const canUsePlugin =
-    ENV === Environment.ChromeExtension || ENV === Environment.FirefoxExtension;
+  // Firefox has no sidePanel-equivalent API, so "plugin" placement is
+  // Chrome-only - Firefox always falls back to the inline/"web" panel
+  // (the keyboard shortcut below still works there regardless).
+  const canUsePlugin = ENV === Environment.ChromeExtension;
 
   let toggle = () => {};
 

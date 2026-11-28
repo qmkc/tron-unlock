@@ -81,7 +81,9 @@ export const initializeXHRHook = () => {
       REQUEST_CONTEXT_SYMBOL
     ] as HTTPRequestInfo;
 
-    if (!context) return bound.Reflect.apply(original, this, [body]);
+    if (!context || !httpRequestHookManager.hasHooks) {
+      return bound.Reflect.apply(original, this, [body]);
+    }
 
     // 處理請求攔截器
     const { request, body: finalBody } =

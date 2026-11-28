@@ -1,12 +1,13 @@
-import manifest from './manifest.config';
-import pkg from './package.json';
+import manifest from './manifest.config.ts';
+import pkg from './package.json' with { type: 'json' };
 import {
   minifyCssHtmlPlugin,
   minifyImportedRawCssPlugin,
-} from './plugin/minify-css-html';
+} from './tools/plugin/minify-css-html.ts';
 
 import { crx } from '@crxjs/vite-plugin';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
 import zip from 'vite-plugin-zip-pack';
 
@@ -25,12 +26,19 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, 'src'),
-      '@@': path.resolve(__dirname, 'extension'),
+      '@': path.resolve(import.meta.dirname, 'src'),
+      '@@': path.resolve(import.meta.dirname, 'extension'),
     },
   },
   build: {
     minify: false,
+  },
+  css: {
+    preprocessorOptions: {
+      scss: {
+        loadPaths: [fileURLToPath(new URL('./src/styles', import.meta.url))],
+      },
+    },
   },
   oxc: {
     jsx: {

@@ -10,6 +10,6 @@ export type GlobalGroupI18nType = GlobalI18nType['zh_TW']['groups'];
 export const createGlobalFeatureModule = (tab: TabBuilder) => {
   tab
     .withI18n(globalI18n)
-    .group('event-hook', (group) => createGlobalEventHookPlugins(group))
-    .group('misc', (group) => createGlobalMiscPlugins(group));
+    .group('event-hook', createGlobalEventHookPlugins)
+    .group('misc', createGlobalMiscPlugins);
 };

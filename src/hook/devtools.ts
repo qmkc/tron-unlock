@@ -92,6 +92,17 @@ export const setupDisableDevToolDetector = (
     return arg;
   };
 
+  /** True (and records `now`) if `val` was already logged within LOG_INTERVAL. */
+  const shouldSuppressRepeat = (val: any, now: number): boolean => {
+    if (!isObject(val)) return false;
+
+    const last = lastLogs.get(val);
+    if (last && now - last < LOG_INTERVAL) return true;
+
+    lastLogs.set(val, now);
+    return false;
+  };
+
   const logHookController = hookManager.register(
     win.console,
     'log',
@@ -114,13 +125,8 @@ export const setupDisableDevToolDetector = (
       }
 
       const now = performance.now();
-      if (isObject(obj)) {
-        const last = lastLogs.get(obj);
-        if (last && now - last < LOG_INTERVAL) {
-          return originalConsole.call(this, '[Repeated log suppressed]');
-        }
-
-        lastLogs.set(obj, now);
+      if (shouldSuppressRepeat(obj, now)) {
+        return originalConsole.call(this, '[Repeated log suppressed]');
       }
 
       const processedArgs = args.map((arg) => {
@@ -137,14 +143,7 @@ export const setupDisableDevToolDetector = (
     'table',
     function (originalConsole, obj: Record<PropertyKey, any>, ...args: any[]) {
       const now = performance.now();
-      const shouldSuppress = (val: any): boolean => {
-        if (isObject(val)) {
-          const last = lastLogs.get(val);
-          if (last && now - last < LOG_INTERVAL) return true;
-          lastLogs.set(val, now);
-        }
-        return false;
-      };
+      const shouldSuppress = (val: any) => shouldSuppressRepeat(val, now);
 
       if (shouldSuppress(obj)) {
         return originalConsole.call(

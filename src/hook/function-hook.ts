@@ -48,7 +48,7 @@ type MethodKeys<T> = {
 
 export class FunctionHookManager {
   #hooks = new Set<HookState<object, AnyFn>>();
-  #map = new WeakMap<object, Map<PropertyKey, HookState<object, AnyFn>[]>>();
+  #map = new WeakMap<object, Map<PropertyKey, PropHooks<AnyFn>>>();
 
   register<
     T extends object,
@@ -72,15 +72,15 @@ export class FunctionHookManager {
       this.#map.set(targetObj, propMap);
     }
 
-    let hookList = propMap.get(propName);
-    if (!hookList) {
-      hookList = [];
-      propMap.set(propName, hookList);
+    let propHooks = propMap.get(propName);
+    if (!propHooks) {
+      propHooks = { list: [], active: [] };
+      propMap.set(propName, propHooks);
     }
 
-    const isFirstHook = !hookList || hookList.length === 0;
+    const isFirstHook = propHooks.list.length === 0;
     const originalFn = (
-      isFirstHook ? targetObj[propName] : hookList[0].original
+      isFirstHook ? targetObj[propName] : propHooks.list[0].original
     ) as F;
 
     const state: HookState<T, F> = {
@@ -91,15 +91,17 @@ export class FunctionHookManager {
       active: true,
     };
 
-    hookList.push(state);
+    propHooks.list.push(state);
+    // Freshly registered and starts out active, so appending preserves the
+    // registration order `active` promises relative to the existing hooks.
+    propHooks.active.push(state);
     this.#hooks.add(state);
 
     if (isFirstHook) {
       const reflectApply = bound.Reflect.apply;
       const proxy = new original.Proxy(originalFn, {
         apply(_target, thisArg, args) {
-          const currentHooks = propMap!.get(propName) || [];
-          const activeHooks = currentHooks.filter((h) => h.active);
+          const activeHooks = propHooks!.active;
           if (activeHooks.length === 0) {
             return reflectApply(originalFn, thisArg, args);
           }
@@ -155,24 +157,28 @@ export class FunctionHookManager {
       } else targetObj[propName] = proxy;
     }
 
+    const setActive = (active: boolean) => {
+      if (state.active === active) return;
+      state.active = active;
+      // Hooks are enabled/disabled far less often than the hooked function is
+      // called, so re-filtering here (instead of on every call) is the cheap
+      // side of the trade-off.
+      propHooks!.active = propHooks!.list.filter((h) => h.active);
+    };
+
     return {
-      enable: () => (state.active = true),
-      disable: () => (state.active = false),
+      enable: () => setActive(true),
+      disable: () => setActive(false),
       isActive: () => state.active,
       remove: () => {
         this.#hooks.delete(state);
+        removeFromPropHooks(propHooks!, state);
 
-        const list = propMap!.get(propName);
-        if (list) {
-          const idx = list.indexOf(state);
-          if (idx !== -1) list.splice(idx, 1);
-
-          if (list.length === 0) {
-            try {
-              targetObj[propName] = originalFn;
-            } catch {}
-            propMap!.delete(propName);
-          }
+        if (propHooks!.list.length === 0) {
+          try {
+            targetObj[propName] = originalFn;
+          } catch {}
+          propMap!.delete(propName);
         }
       },
     };
@@ -187,21 +193,29 @@ export class FunctionHookManager {
 
   private removeState(state: HookState<object, AnyFn>) {
     const propMap = this.#map.get(state.target);
-    if (propMap) {
-      const list = propMap.get(state.prop);
-      if (list) {
-        const idx = list.indexOf(state);
-        if (idx !== -1) list.splice(idx, 1);
-        if (list.length === 0) {
-          try {
-            state.target[state.prop as keyof object] = state.original as never;
-          } catch {}
-          propMap.delete(state.prop);
-        }
-      }
+    const propHooks = propMap?.get(state.prop);
+    if (!propMap || !propHooks) return;
+
+    removeFromPropHooks(propHooks, state);
+    if (propHooks.list.length === 0) {
+      try {
+        state.target[state.prop as keyof object] = state.original as never;
+      } catch {}
+      propMap.delete(state.prop);
     }
   }
 }
+
+const removeFromPropHooks = (
+  propHooks: PropHooks<AnyFn>,
+  state: HookState<object, AnyFn>,
+) => {
+  const idx = propHooks.list.indexOf(state);
+  if (idx === -1) return;
+
+  propHooks.list.splice(idx, 1);
+  propHooks.active = propHooks.list.filter((h) => h.active);
+};
 
 export const hookManager = new FunctionHookManager();
 
@@ -218,6 +232,12 @@ interface HookState<T extends object = object, F extends AnyFn = AnyFn> {
   original: F;
   interceptor: AnyFn;
   active: boolean;
+}
+
+/** All hooks registered for one target/prop, plus the active subset kept in sync on every change so the hot `apply` trap never has to filter. */
+interface PropHooks<F extends AnyFn = AnyFn> {
+  list: HookState<object, F>[];
+  active: HookState<object, F>[];
 }
 
 export interface FunctionHookManagerOptions {

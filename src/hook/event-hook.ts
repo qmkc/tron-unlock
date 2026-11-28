@@ -8,7 +8,13 @@ import type {
   EventHookPreHookContext,
 } from './types';
 
-const eventHookRegistry = new Map<string, Set<EventHookItem>>();
+/** All hooks registered for one event type, plus the enabled subset kept in sync on every change so dispatch never has to filter. */
+interface EventHookBucket {
+  all: Set<EventHookItem>;
+  active: EventHookItem[];
+}
+
+const eventHookRegistry = new Map<string, EventHookBucket>();
 const wrappedListenerMap = new WeakMap<
   EventTarget,
   Map<
@@ -66,12 +72,8 @@ const getTargetListenerMap = (target: EventTarget) => {
   return perTarget;
 };
 
-const getActiveEventHooks = (type: string): EventHookItem[] => {
-  const set = eventHookRegistry.get(type);
-  if (!set || set.size === 0) return [];
-
-  return [...set].filter((item) => item.enabled);
-};
+const getActiveEventHooks = (type: string): EventHookItem[] =>
+  eventHookRegistry.get(type)?.active ?? [];
 
 export const initializeEventHooks = (): boolean => {
   if (eventHooksInstalled) return true;
@@ -215,21 +217,34 @@ export const registerEventHook = (
 ): HookController => {
   const item: EventHookItem = { ...options, enabled: true };
 
-  const set = eventHookRegistry.get(type) ?? new Set<EventHookItem>();
-  set.add(item);
-  eventHookRegistry.set(type, set);
+  let bucket = eventHookRegistry.get(type);
+  if (!bucket) {
+    bucket = { all: new Set(), active: [] };
+    eventHookRegistry.set(type, bucket);
+  }
+  bucket.all.add(item);
+  // Freshly registered and starts out enabled, so appending preserves the
+  // registration order `active` promises relative to the existing hooks.
+  bucket.active.push(item);
+
+  const setEnabled = (enabled: boolean) => {
+    if (item.enabled === enabled) return;
+    item.enabled = enabled;
+    // Hooks are enabled/disabled far less often than events of this type
+    // fire, so re-filtering here (instead of on every dispatch) is the
+    // cheap side of the trade-off.
+    bucket!.active = [...bucket!.all].filter((h) => h.enabled);
+  };
 
   return {
-    enable: () => {
-      item.enabled = true;
-    },
-    disable: () => {
-      item.enabled = false;
-    },
+    enable: () => setEnabled(true),
+    disable: () => setEnabled(false),
     isActive: () => item.enabled,
     remove: () => {
-      set.delete(item);
-      if (set.size === 0) eventHookRegistry.delete(type);
+      bucket!.all.delete(item);
+      bucket!.active = bucket!.active.filter((h) => h !== item);
+
+      if (bucket!.all.size === 0) eventHookRegistry.delete(type);
     },
   };
 };
@@ -269,28 +284,6 @@ export const createKeyboardShortcutHook = (
       });
     },
   });
-
-export const registerTypedEventHook = <
-  TType extends EventKeys,
-  TEvent extends Event = Event,
-  TTarget extends EventTarget = EventTarget,
->(
-  type: TType,
-  options: EventHookOptions<TEvent, TType, TTarget> = {},
-): HookController => {
-  return registerEventHook(type, options as EventHookOptions);
-};
-
-export const createTypedEventHookGroup = <
-  TType extends EventKeys,
-  TEvent extends Event = Event,
-  TTarget extends EventTarget = EventTarget,
->(
-  events: readonly TType[],
-  options: EventHookOptions<TEvent, TType, TTarget> = {},
-): HookController => {
-  return createEventHookGroup(events, options as EventHookOptions);
-};
 
 interface EventHookItem<
   TEvent extends Event = Event,

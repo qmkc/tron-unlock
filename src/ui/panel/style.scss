@@ -1,7 +1,33 @@
 $PANEL_GAP: 10px;
 $EXPAND_WIDTH: 16px;
 $PAD_X: 16px;
+$TOOLTIP_OFFSET: 35%;
+$FAST: 0.15s ease;
 
+// Shared input look (uses background-color so the shorthand won't wipe the select arrow)
+@mixin control($bg: var(--mk-bg), $radius: 6px) {
+  border: 1px solid var(--mk-border);
+  background-color: $bg;
+  color: var(--mk-text);
+  border-radius: $radius;
+}
+
+// Shared focus ring; pass focus-within as $pseudo if needed
+@mixin focus-ring($pseudo: focus) {
+  transition:
+    border-color $FAST,
+    box-shadow $FAST;
+
+  &:#{$pseudo} {
+    outline: none;
+    border-color: var(--mk-accent);
+    box-shadow: 0 0 0 3px var(--mk-accent-soft);
+  }
+}
+
+// ============================================================
+// Root / Theme
+// ============================================================
 .mk-panel-root {
   --mk-bg: #ffffff;
   --mk-bg-soft: #f4f5f7;
@@ -11,14 +37,14 @@ $PAD_X: 16px;
   --mk-accent: #6366f1;
   --mk-accent-soft: #6366f11f;
   --mk-shadow: 0 16px 40px #14161e24, 0 2px 8px #14161e14;
+  --mk-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b7280' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
   color-scheme: light dark;
   font-family:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang TC',
     'Microsoft JhengHei', sans-serif;
-}
 
-@media (prefers-color-scheme: dark) {
-  .mk-panel-root {
+  @media (prefers-color-scheme: dark) {
     --mk-bg: #1b1d23;
     --mk-bg-soft: #24262e;
     --mk-border: #34363f;
@@ -27,6 +53,7 @@ $PAD_X: 16px;
     --mk-accent: #818cf8;
     --mk-accent-soft: #818cf82e;
     --mk-shadow: 0 12px 32px #00000073, 0 2px 6px #0000004d;
+    --mk-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239a9ea8' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
 
@@ -35,31 +62,32 @@ $PAD_X: 16px;
   box-sizing: border-box;
   user-select: none !important;
   color: var(--mk-text-muted);
-
-  button {
-    background: var(--mk-bg-soft);
-  }
 }
 
+// :where() keeps specificity at (0,1,0) so component backgrounds can override it
+.mk-panel-root :where(button) {
+  background: var(--mk-bg-soft);
+}
+
+// ============================================================
+// Edge handle
+// ============================================================
 .mk-panel-edge-handle {
   position: fixed;
   z-index: 2147483000;
-
   top: 0;
   left: 0;
-
   width: 10px;
   height: 10rem;
 
-  background: #a8d0ff;
-  box-shadow: 0 0 8px 2px #000;
-  border-radius: 0 8px 8px 0;
-
-  opacity: 0.4;
   display: flex;
   align-items: center;
   justify-content: center;
 
+  background: #a8d0ff;
+  box-shadow: 0 0 8px 2px #000;
+  border-radius: 0 8px 8px 0;
+  opacity: 0.4;
   cursor: pointer;
   touch-action: none;
 
@@ -71,6 +99,19 @@ $PAD_X: 16px;
     border-radius 0.28s ease,
     box-shadow 0.18s ease,
     opacity 0.3s ease;
+
+  // Three-line grip
+  &::before {
+    content: '';
+    display: block;
+    width: 3px;
+    height: 1.2rem;
+    border-radius: 1.5px;
+    background-color: #fff;
+    box-shadow:
+      0 -0.4rem #fff,
+      0 0.4rem #fff;
+  }
 
   &:hover,
   .mk-panel-shell.is-open ~ & {
@@ -85,11 +126,10 @@ $PAD_X: 16px;
     border-radius: 50%;
     opacity: 0.6;
     box-shadow: 0 0 12px 4px #000;
-
     transition: none;
 
     &::before {
-      content: unset;
+      display: none;
     }
   }
 
@@ -98,25 +138,14 @@ $PAD_X: 16px;
     left: auto !important;
     border-radius: 8px 0 0 8px;
   }
-
-  &::before {
-    content: '';
-    background-color: #fff;
-    border-radius: 1.5px;
-    width: 3px;
-    height: 1.2rem;
-    transition: height 0.3s;
-    display: block;
-    box-shadow:
-      0 -0.4rem #fff,
-      0 0.4rem #fff;
-  }
 }
 
+// ============================================================
+// Shell
+// ============================================================
 .mk-panel-shell {
   position: fixed;
   z-index: 2147483001;
-
   left: 0;
   right: auto;
   width: 400px;
@@ -126,6 +155,7 @@ $PAD_X: 16px;
   display: flex;
   flex-direction: column;
   gap: $PANEL_GAP;
+  padding: 14px 0 0;
 
   background: var(--mk-bg);
   color: var(--mk-text);
@@ -134,22 +164,22 @@ $PAD_X: 16px;
   border-radius: 12px;
   box-shadow: var(--mk-shadow);
   overflow: hidden;
-  transform: translateY(-50%) translateX(-100%);
-  transition: transform 0.2s ease;
-  padding: 14px 0 0;
   font-size: 14.5px;
   line-height: 1.5;
 
-  &.is-open {
-    transform: translateY(-50%) !important;
+  transform: translateY(-50%) translateX(-100%);
+  transition: transform 0.2s ease;
 
+  &.is-open {
     left: $EXPAND_WIDTH + $PANEL_GAP !important;
+    transform: translateY(-50%) !important;
 
     &[data-side='right'] {
       right: $EXPAND_WIDTH + $PANEL_GAP;
     }
   }
 
+  // NOTE: must come after .is-open; equal-specificity !important relies on source order to override left
   &[data-side='right'] {
     right: 0;
     left: auto !important;
@@ -161,16 +191,17 @@ $PAD_X: 16px;
   }
 }
 
+// ============================================================
+// Header / Search / Tabs
+// ============================================================
 .mk-panel-header {
-  font-size: 16.5px;
-  font-weight: 700;
-
   display: flex;
   justify-content: space-between;
   align-items: center;
-
   padding: 0 $PAD_X 12px;
   border-bottom: 1px solid var(--mk-border);
+  font-size: 16.5px;
+  font-weight: 700;
 }
 
 .mk-panel-title {
@@ -178,19 +209,18 @@ $PAD_X: 16px;
 }
 
 .mk-panel-close {
-  border: none;
-  border-radius: 6px;
-  font-size: 16px;
-  line-height: 1;
-  background: transparent;
-  padding: 0;
-
-  cursor: pointer;
   width: 28px;
   height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
   transition:
-    background 0.15s ease,
-    color 0.15s ease;
+    background $FAST,
+    color $FAST;
 
   &:hover {
     background: var(--mk-bg-soft);
@@ -202,26 +232,13 @@ input[type='text'].mk-panel-search {
   display: block;
   margin: 0 $PAD_X;
   width: calc(100% - #{$PAD_X * 2});
-
-  border: 1px solid var(--mk-border);
-  background: var(--mk-bg-soft);
-  color: var(--mk-text);
-  border-radius: 8px;
   padding: 8px 11px;
   font-size: 13.5px;
-  outline: none;
-
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
+  @include control(var(--mk-bg-soft), 8px);
+  @include focus-ring;
 
   &::placeholder {
     color: var(--mk-text-muted);
-  }
-
-  &:focus {
-    border-color: var(--mk-accent);
-    box-shadow: 0 0 0 3px var(--mk-accent-soft);
   }
 }
 
@@ -239,17 +256,17 @@ input[type='text'].mk-panel-search {
 
 .mk-panel-tab {
   flex-shrink: 0;
+  padding: 7px 13px;
   border: none;
+  border-radius: 999px;
   background: var(--mk-bg-soft);
   font-size: 13px;
   font-weight: 500;
-  padding: 7px 13px;
-  border-radius: 999px;
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background 0.15s ease,
-    color 0.15s ease;
+    background $FAST,
+    color $FAST;
 
   &:hover {
     color: var(--mk-text);
@@ -261,6 +278,9 @@ input[type='text'].mk-panel-search {
   }
 }
 
+// ============================================================
+// Body / Rows
+// ============================================================
 .mk-panel-body {
   flex: 1;
   overflow-y: auto;
@@ -277,15 +297,15 @@ input[type='text'].mk-panel-search {
   &::-webkit-scrollbar-thumb {
     background: var(--mk-border);
     border-radius: 3px;
+
+    &:hover {
+      background: var(--mk-accent);
+    }
   }
 
   &::-webkit-scrollbar-track,
   &::-webkit-scrollbar-corner {
     background: transparent;
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background: var(--mk-accent);
   }
 
   > div:first-child .mk-panel-group-label {
@@ -294,11 +314,11 @@ input[type='text'].mk-panel-search {
 }
 
 .mk-panel-group-label {
+  margin: 16px 0 8px;
   font-size: 14px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  margin: 16px 0 8px;
 }
 
 .mk-panel-empty {
@@ -309,10 +329,17 @@ input[type='text'].mk-panel-search {
 
 .mk-panel-row {
   padding: 11px 0;
-  border-bottom: 1px solid var(--mk-border);
 
-  &:last-child {
-    border-bottom: none;
+  &:not(:last-child) {
+    border-bottom: 1px solid var(--mk-border);
+  }
+
+  &.is-blocked {
+    opacity: 0.55;
+
+    .mk-panel-switch.is-on {
+      background: var(--mk-text-muted);
+    }
   }
 }
 
@@ -335,11 +362,14 @@ input[type='text'].mk-panel-search {
 }
 
 .mk-panel-row-desc {
-  font-size: 12.5px;
   margin-top: 3px;
+  font-size: 12.5px;
   line-height: 1.4;
 }
 
+// ============================================================
+// Switch
+// ============================================================
 .mk-panel-switch {
   position: relative;
   flex-shrink: 0;
@@ -355,8 +385,8 @@ input[type='text'].mk-panel-search {
   input {
     position: absolute;
     inset: 0;
-    opacity: 0;
     margin: 0;
+    opacity: 0;
     cursor: pointer;
   }
 
@@ -381,14 +411,17 @@ input[type='text'].mk-panel-search {
   }
 }
 
+// ============================================================
+// Fields
+// ============================================================
 .mk-panel-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin-top: 8px;
   padding: 10px 12px;
   background: var(--mk-bg-soft);
   border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 
 .mk-panel-field {
@@ -401,22 +434,11 @@ input[type='text'].mk-panel-search {
 
   input[type='text'],
   select {
-    border: 1px solid var(--mk-border);
-    background: var(--mk-bg);
-    color: var(--mk-text);
-    border-radius: 6px;
+    max-width: 150px;
     padding: 5px 9px;
     font-size: 13px;
-    max-width: 150px;
-    transition:
-      border-color 0.15s ease,
-      box-shadow 0.15s ease;
-
-    &:focus {
-      outline: none;
-      border-color: var(--mk-accent);
-      box-shadow: 0 0 0 3px var(--mk-accent-soft);
-    }
+    @include control;
+    @include focus-ring;
   }
 }
 
@@ -427,6 +449,9 @@ input[type='text'].mk-panel-search {
   flex-shrink: 0;
 }
 
+// ============================================================
+// Tooltip
+// ============================================================
 .mk-panel-tooltip {
   position: relative;
   display: inline-flex;
@@ -446,21 +471,19 @@ input[type='text'].mk-panel-search {
   cursor: help;
 }
 
-$TOOLTIP_OFFSET: 35%;
-
 .mk-panel-tooltip-content {
   position: absolute;
   bottom: calc(100% + 7px);
   left: 50%;
+  z-index: 10;
   transform: translateX(-$TOOLTIP_OFFSET) translateY(4px);
 
   width: max-content;
   max-width: 220px;
-
-  background: var(--mk-text);
-  color: var(--mk-bg);
   padding: 6px 9px;
   border-radius: 6px;
+  background: var(--mk-text);
+  color: var(--mk-bg);
   font-size: 11.5px;
   font-weight: 400;
   line-height: 1.45;
@@ -469,17 +492,17 @@ $TOOLTIP_OFFSET: 35%;
 
   opacity: 0;
   pointer-events: none;
-  z-index: 10;
   transition:
-    opacity 0.15s ease,
-    transform 0.15s ease;
+    opacity $FAST,
+    transform $FAST;
 
+  // Arrow: centered at $TOOLTIP_OFFSET so it points at the icon center
   &::after {
     content: '';
     position: absolute;
     top: 100%;
     left: $TOOLTIP_OFFSET;
-    transform: translateX(-$TOOLTIP_OFFSET);
+    transform: translateX(-50%);
     border: 5px solid transparent;
     border-top-color: var(--mk-text);
   }
@@ -491,22 +514,9 @@ $TOOLTIP_OFFSET: 35%;
   transform: translateX(-$TOOLTIP_OFFSET) translateY(0);
 }
 
-.mk-panel-root select {
-  appearance: none;
-  -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b7280' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 8px center;
-  background-size: 9px;
-  padding-right: 22px;
-}
-
-@media (prefers-color-scheme: dark) {
-  .mk-panel-root select {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239a9ea8' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  }
-}
-
+// ============================================================
+// Checkbox
+// ============================================================
 .mk-panel-checkbox {
   position: relative;
   flex-shrink: 0;
@@ -517,28 +527,33 @@ $TOOLTIP_OFFSET: 35%;
   input {
     appearance: none;
     -webkit-appearance: none;
+    width: 100%;
+    height: 100%;
     margin: 0;
-    width: 20px;
-    height: 20px;
     border: 1px solid var(--mk-border);
     border-radius: 5px;
     background: var(--mk-bg);
     cursor: pointer;
     transition:
-      background 0.15s ease,
-      border-color 0.15s ease;
+      background $FAST,
+      border-color $FAST;
 
     &:checked {
       background: var(--mk-accent);
       border-color: var(--mk-accent);
+    }
+
+    &:checked + .mk-panel-checkbox-mark {
+      opacity: 1;
+      transform: scale(1);
     }
   }
 }
 
 .mk-panel-checkbox-mark {
   position: absolute;
-  top: 4px;
-  left: 4px;
+  inset: 0;
+  margin: auto;
   width: 12px;
   height: 12px;
   pointer-events: none;
@@ -550,41 +565,30 @@ $TOOLTIP_OFFSET: 35%;
   opacity: 0;
   transform: scale(0.6);
   transition:
-    opacity 0.15s ease,
-    transform 0.15s ease;
+    opacity $FAST,
+    transform $FAST;
 }
 
-.mk-panel-checkbox input:checked + .mk-panel-checkbox-mark {
-  opacity: 1;
-  transform: scale(1);
-}
-
+// ============================================================
+// Number stepper
+// ============================================================
 .mk-panel-number {
   display: inline-flex;
   align-items: stretch;
-  border: 1px solid var(--mk-border);
-  background: var(--mk-bg);
-  border-radius: 6px;
   overflow: hidden;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-
-  &:focus-within {
-    border-color: var(--mk-accent);
-    box-shadow: 0 0 0 3px var(--mk-accent-soft);
-  }
+  @include control;
+  @include focus-ring(focus-within);
 
   input[type='number'] {
+    width: 46px;
+    height: unset;
+    margin: 0;
+    padding: 5px 2px;
     border: none;
     background: transparent;
     color: var(--mk-text);
-    width: 46px;
-    text-align: center;
     font-size: 13px;
-    padding: 5px 2px;
-    margin: 0;
-    height: unset;
+    text-align: center;
     transition: unset;
 
     &:focus {
@@ -600,15 +604,15 @@ $TOOLTIP_OFFSET: 35%;
 }
 
 .mk-panel-number-btn {
+  width: 22px;
   padding: 0;
   border: none;
-  width: 22px;
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
   transition:
-    background 0.15s ease,
-    color 0.15s ease;
+    background $FAST,
+    color $FAST;
 
   &:hover {
     background: var(--mk-accent-soft);
@@ -616,29 +620,29 @@ $TOOLTIP_OFFSET: 35%;
   }
 }
 
+// ============================================================
+// Footer
+// ============================================================
 .mk-panel-footer {
-  border-top: 1px solid var(--mk-border);
-  padding: 10px $PAD_X;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  padding: 10px $PAD_X;
+  border-top: 1px solid var(--mk-border);
   font-size: 12.5px;
 
   select {
-    border: 1px solid var(--mk-border);
-    background: var(--mk-bg-soft);
-    color: var(--mk-text);
-    border-radius: 6px;
     padding: 4px 7px;
     font-size: 12.5px;
+    @include control(var(--mk-bg-soft));
   }
 }
 
 .mk-panel-footer-btn {
+  padding: 5px 11px;
   border: 1px solid var(--mk-border);
   border-radius: 8px;
-  padding: 5px 11px;
   font-size: 12.5px;
   cursor: pointer;
 
@@ -647,11 +651,26 @@ $TOOLTIP_OFFSET: 35%;
     color: var(--mk-accent);
   }
 }
+
 .mk-panel-shortcut-hint {
   margin-left: auto;
   opacity: 0.75;
 }
+
 .mk-panel-version {
-  opacity: 0.5;
   font-size: 11px;
+  opacity: 0.5;
+}
+
+// ============================================================
+// Select (NOTE: keep last so padding-right overrides the padding set above)
+// ============================================================
+.mk-panel-root select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: var(--mk-select-arrow);
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 9px;
+  padding-right: 22px;
 }

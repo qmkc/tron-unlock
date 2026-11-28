@@ -17,7 +17,6 @@ export const waitForAnyLib = <K extends keyof WinType>(
   options: WaitForLibOptions = {},
 ): Promise<NonNullable<WinType[K]>> => {
   const timeout = options.timeout ?? WAIT_FOR_LIB_DEFAULT_OPTIONS.timeout;
-  // eslint-disable-next-line eqeqeq
   const predicate = options.predicate ?? ((lib) => lib != null);
 
   return new Promise((resolve, reject) => {

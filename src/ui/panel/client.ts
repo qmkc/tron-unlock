@@ -8,7 +8,6 @@ import type {
   FeatureSnapshot,
   LeafFeatureId,
 } from '@/core/feature/types';
-import { DEFAULT_LOCALE, i18nManager } from '@/core/i18n';
 
 import { loadPanelState, saveFeatureConfig, saveOverride } from './persistence';
 
@@ -48,9 +47,6 @@ export interface PanelClient {
 
 const getLeafId = (id: FeatureId) => id.split('.').pop() as LeafFeatureId;
 
-const currentLocaleDict = <T>(translations: Record<string, T>): T | undefined =>
-  translations[i18nManager.currentLanguage] ?? translations[DEFAULT_LOCALE];
-
 export const resolveFeatureLabel = (
   registry: FeatureRegistry,
   snapshot: FeatureSnapshot,
@@ -59,7 +55,7 @@ export const resolveFeatureLabel = (
     snapshot.category,
     snapshot.group,
   );
-  const dict = currentLocaleDict(groupI18n.translations);
+  const dict = groupI18n.currentDict;
   const leaf = getLeafId(snapshot.id);
   const info = dict?.features?.[leaf];
 
@@ -80,7 +76,7 @@ export const resolveCategoryLabel = (
   category: FeatureCategoryId,
 ): string => {
   const categoryI18n = registry.i18n.getCategoryI18nContext(category);
-  const dict = currentLocaleDict(categoryI18n.translations);
+  const dict = categoryI18n.currentDict;
 
   return dict?.name || category;
 };
@@ -93,7 +89,7 @@ export const resolveGroupLabel = (
   if (!group) return category;
 
   const categoryI18n = registry.i18n.getCategoryI18nContext(category);
-  const dict = currentLocaleDict(categoryI18n.translations);
+  const dict = categoryI18n.currentDict;
 
   return dict?.groups?.[group]?.name || group;
 };
@@ -157,12 +153,14 @@ export const createPersistingLocalClient = async (
   const base = createLocalPanelClient(manager, registry);
   const state = await loadPanelState();
 
-  for (const [id, enabled] of Object.entries(state.overrides)) {
-    await manager.setEnabled(id as FeatureId, enabled);
-  }
-  for (const [id, config] of Object.entries(state.configs)) {
-    await manager.setConfig(id as FeatureId, config as Partial<ConfigData>);
-  }
+  await Promise.all([
+    ...Object.entries(state.overrides).map(([id, enabled]) =>
+      manager.setEnabled(id as FeatureId, enabled),
+    ),
+    ...Object.entries(state.configs).map(([id, config]) =>
+      manager.setConfig(id as FeatureId, config as Partial<ConfigData>),
+    ),
+  ]);
 
   return {
     ...base,

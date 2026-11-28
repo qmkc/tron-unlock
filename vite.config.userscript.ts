@@ -1,12 +1,22 @@
-import pkg from './package.json';
+import { LEARNING_PLATFORM_DOMAINS } from './const.ts';
+import pkg from './package.json' with { type: 'json' };
 import {
   minifyCssHtmlPlugin,
   minifyImportedRawCssPlugin,
-} from './plugin/minify-css-html';
-import { userScriptHeaderPlugin } from './plugin/user-script';
+} from './tools/plugin/minify-css-html.ts';
 
+import basicSsl from '@vitejs/plugin-basic-ssl';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
+import monkey from 'vite-plugin-monkey';
+
+const matches = [
+  ...LEARNING_PLATFORM_DOMAINS.map((domain) => `https://${domain}/*`),
+  'https://coreyadam8.github.io/copyguard/',
+  'https://theajack.github.io/disable-devtool/',
+  'https://blog.aepkill.com/demos/devtools-detector/',
+];
 
 // Tampermonkey userscript build: a single entry with no code-splitting, so
 // the output is one self-contained file with no import statements - unlike
@@ -16,12 +26,43 @@ export default defineConfig({
   plugins: [
     minifyCssHtmlPlugin(),
     minifyImportedRawCssPlugin(),
-    userScriptHeaderPlugin(pkg.version || '0.0.0'),
+    basicSsl(),
+    monkey({
+      entry: 'src/main.ts',
+      userscript: {
+        name: '一些 TronClass 功能 - DEV',
+        namespace: 'https://github.com/MKMonkeyCat/ulearn-script',
+        version: pkg.version,
+        description:
+          '移除頁腳、修復部份樣式、繞過下載限制、繞過快轉限制、繞過複製限制、繞過畫面切換檢測、繞過全螢幕檢測等等',
+        license: 'MIT',
+        author: 'MonkeyCat',
+        match: matches,
+        grant: [
+          'GM_addStyle',
+          'GM_setValue',
+          'GM_getValue',
+          'GM_deleteValue',
+          'GM_listValues',
+        ],
+        'run-at': 'document-start',
+      },
+      build: {
+        fileName: 'main.user.js',
+      },
+    }),
   ],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, 'src'),
-      '@@': path.resolve(__dirname, 'extension'),
+      '@': path.resolve(import.meta.dirname, 'src'),
+      '@@': path.resolve(import.meta.dirname, 'extension'),
+    },
+  },
+  css: {
+    preprocessorOptions: {
+      scss: {
+        loadPaths: [fileURLToPath(new URL('./src/styles', import.meta.url))],
+      },
     },
   },
   publicDir: false,
@@ -29,13 +70,6 @@ export default defineConfig({
     outDir: 'dist-userscript',
     emptyOutDir: true,
     minify: false,
-    rollupOptions: {
-      input: path.resolve(__dirname, 'src/main.ts'),
-      output: {
-        format: 'iife',
-        entryFileNames: 'main.user.js',
-      },
-    },
   },
   oxc: {
     jsx: {

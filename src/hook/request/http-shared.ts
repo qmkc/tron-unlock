@@ -5,6 +5,11 @@ import { win } from '@/utils/dom';
 export class HTTPRequestHookManager {
   #hooks = new Set<HTTPRequestHook>();
 
+  /** Whether any hook is registered at all - lets callers skip request/response work entirely when nothing could possibly intercept it. */
+  get hasHooks() {
+    return this.#hooks.size > 0;
+  }
+
   register(hook: HTTPRequestHook) {
     this.#hooks.add(hook);
 

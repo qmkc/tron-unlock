@@ -4,7 +4,7 @@ import type {
   FeatureGroupTranslation,
   GroupBuilder,
 } from '@/core';
-import type { HookController } from '@/hook';
+import type { HookController, MergedHookController } from '@/hook';
 import {
   createEventHookGroup,
   createKeyboardShortcutHook,
@@ -26,6 +26,23 @@ const isInsideMkComponent = (event: Event): boolean =>
         node instanceof Element && node.classList.contains(MK_BASE_CLASS),
     );
 
+type ReenableState = { reenable: (() => () => void) | null };
+
+/**
+ * Common shape for a feature that's just a bundle of hook controllers,
+ * re-armed via `reenable()` on every `onEnable` - `setup` builds the
+ * controllers once and stashes `reenable`, the default `onEnable` fires it.
+ */
+const reenableHookFeature = (buildControllers: () => MergedHookController) => ({
+  state: { reenable: null } as ReenableState,
+  setup({ state }: { state: ReenableState }) {
+    const { disable, reenable } = buildControllers();
+    state.reenable = reenable;
+    return disable;
+  },
+  onEnable: ({ state }: { state: ReenableState }) => state.reenable?.(),
+});
+
 export const createGlobalEventHookPlugins = <
   TI18n extends CategoryTranslationRegistry = CategoryTranslationRegistry,
 >(
@@ -36,9 +53,8 @@ export const createGlobalEventHookPlugins = <
 ) => {
   tab.append({
     id: 'blur-hook',
-    state: { reenable: null as (() => () => void) | null },
-    setup({ state }) {
-      const { disable, reenable } = mergeHookControllers(
+    ...reenableHookFeature(() =>
+      mergeHookControllers(
         createEventHookGroup(
           ['blur', 'focus', 'beforeunload', 'unload', 'pagehide', 'pageshow'],
           {
@@ -51,21 +67,16 @@ export const createGlobalEventHookPlugins = <
             },
           },
         ),
-      );
-      state.reenable = reenable;
-      return disable;
-    },
-    onEnable: ({ state }) => state.reenable?.(),
+      ),
+    ),
   });
 
   tab.append({
     id: 'devtool-hook',
     state: { controller: null as HookController | null },
-    setup({ state }, value) {
+    setup({ state }) {
       state.controller = setupDisableDevToolDetector();
-
-      if (value) state.controller.enable();
-      else state.controller.disable();
+      state.controller.enable();
     },
     async onToggle({ state }, value) {
       const controller = state.controller;
@@ -145,9 +156,8 @@ export const createGlobalEventHookPlugins = <
 
   tab.append({
     id: 'copy-paste-cut-hook',
-    state: { reenable: null as (() => () => void) | null },
-    setup({ state }) {
-      const { disable, reenable } = mergeHookControllers(
+    ...reenableHookFeature(() =>
+      mergeHookControllers(
         createEventHookGroup(
           ['copy', 'selectstart', 'cut', 'paste', 'contextmenu'],
           {
@@ -162,10 +172,8 @@ export const createGlobalEventHookPlugins = <
           // ctrl/cmd + c/v/x
           return meta.isMod && 'cvx'.includes(meta.key);
         }),
-      );
-      state.reenable = reenable;
-      return disable;
-    },
+      ),
+    ),
     onEnable: ({ state }) => {
       const style = injectStyle(`$css
         *:not(.${MK_BASE_CLASS}) {
@@ -183,9 +191,8 @@ export const createGlobalEventHookPlugins = <
 
   tab.append({
     id: 'fullscreen-hook',
-    state: { reenable: null as (() => () => void) | null },
-    setup({ state }) {
-      const { disable, reenable } = mergeHookControllers(
+    ...reenableHookFeature(() =>
+      mergeHookControllers(
         createEventHookGroup([
           'fullscreenchange',
           'MSFullscreenChange',
@@ -193,11 +200,7 @@ export const createGlobalEventHookPlugins = <
           'webkitfullscreenchange',
         ]),
         createKeyboardShortcutHook((_, meta) => meta.key === 'f11'),
-      );
-
-      state.reenable = reenable;
-      return disable;
-    },
-    onEnable: ({ state }) => state.reenable?.(),
+      ),
+    ),
   });
 };

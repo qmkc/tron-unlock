@@ -37,6 +37,10 @@ export const initializeFetchHook = () => {
   if (!fetchFn) return;
 
   hookManager.register(win, 'fetch', async function (originalFetch, ...args) {
+    if (!httpRequestHookManager.hasHooks) {
+      return bound.Reflect.apply(originalFetch, this, args);
+    }
+
     const [input, init] = args as [RequestInfo | URL, RequestInit?];
     const request =
       input instanceof Request ? input : new Request(input.toString(), init);
@@ -59,8 +63,7 @@ export const initializeFetchHook = () => {
     const shouldRebuildRequest =
       nextInfo.method !== requestInfo.method ||
       nextInfo.url.href !== requestInfo.url.href ||
-      JSON.stringify(nextInfo.headers) !==
-        JSON.stringify(requestInfo.headers) ||
+      nextInfo.headers !== requestInfo.headers ||
       nextBody !== body;
 
     const nextInit: RequestInit = {

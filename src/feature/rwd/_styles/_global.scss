@@ -1,0 +1,22 @@
+$bp-dashboard: 850px;
+$bp-sidebar: 768px;
+$bp-sm: 650px;
+
+$brand: #1fb5c0;
+$right-frame-w: 320px;
+$sidebar-w: 260px;
+
+// 遮罩 < 側欄 < 漢堡按鈕
+$z-backdrop: 10000;
+$z-sidebar: $z-backdrop + 1;
+$z-toggle: $z-backdrop + 2;
+
+$ease-fast: 0.2s ease-in-out;
+
+$sidebar-open: 'html.mk-tc-rwd-sidebar-open';
+
+@mixin below($bp) {
+  @media (max-width: $bp) {
+    @content;
+  }
+}

@@ -5,6 +5,7 @@
     "lib": ["ES2023", "DOM"],
     "moduleResolution": "bundler",
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "types": ["vite/client"],
     "paths": {
@@ -27,10 +28,12 @@
   "include": [
     "src",
     "extension",
-    "plugin",
+    "tools/plugin",
     "vite.config.ts",
     "vite.config.userscript.ts",
+    "vite.config.firefox.ts",
     "manifest.config.ts",
+    "manifest.firefox.config.ts",
     "const.ts"
   ],
   "exclude": ["./node_modules", "./dist"]

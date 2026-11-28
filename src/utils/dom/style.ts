@@ -1,11 +1,5 @@
-import { doc } from './element';
+import { createStyle, doc } from './element';
 import { isScriptManager } from '../base';
-
-const createStyle = (css: string) => {
-  const style = doc.createElement('style');
-  style.textContent = css;
-  return style;
-};
 
 export const injectStyle = (
   css: string,
@@ -28,11 +22,8 @@ export const injectStyle = (
   const style = isScriptManager() ? GM_addStyle(css) : createStyle(css);
 
   if (id) style.id = id;
-  if (!isScriptManager() || target) {
-    if (nonce) style.setAttribute('nonce', nonce);
-
-    target.appendChild(style);
-  }
+  if (nonce) style.setAttribute('nonce', nonce);
+  target.appendChild(style);
 
   const remove = () => {
     style?.remove?.();

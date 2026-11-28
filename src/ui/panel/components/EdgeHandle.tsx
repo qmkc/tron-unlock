@@ -1,4 +1,5 @@
 import { skipHookFunc } from '@/hook';
+import { clamp } from '@/utils';
 import { win } from '@/utils/dom/element';
 
 import type { PanelPosition } from '../persistence';
@@ -19,10 +20,7 @@ export const defaultHandlePosition = (): PanelPosition => ({
 });
 
 const clampYFor = (y: number, viewportHeight: number) =>
-  Math.min(
-    Math.max(y, EDGE_MARGIN),
-    viewportHeight - HANDLE_HEIGHT - EDGE_MARGIN,
-  );
+  clamp(y, EDGE_MARGIN, viewportHeight - HANDLE_HEIGHT - EDGE_MARGIN);
 
 const clampY = (y: number) => clampYFor(y, win.innerHeight);
 
@@ -82,6 +80,8 @@ interface DragState {
 export interface EdgeHandleProps {
   position: PanelPosition;
   onMove(position: PanelPosition): void;
+  /** Fired once a drag/resize settles on a final position - the right time to persist it. */
+  onPositionSettled(position: PanelPosition): void;
   onClick(): void;
   onDraggingChange?(dragging: boolean): void;
 }
@@ -89,6 +89,7 @@ export interface EdgeHandleProps {
 export const EdgeHandle = ({
   position,
   onMove,
+  onPositionSettled,
   onClick,
   onDraggingChange,
 }: EdgeHandleProps) => {
@@ -163,10 +164,12 @@ export const EdgeHandle = ({
         return;
       }
 
-      onMove({
+      const settled = {
         x: drag.lastX < win.innerWidth / 2 ? 0 : win.innerWidth - HANDLE_WIDTH,
         y: clampY(drag.lastY - HANDLE_HEIGHT / 2),
-      });
+      };
+      onMove(settled);
+      onPositionSettled(settled);
     });
 
     win.addEventListener('pointermove', onMovePointer);
@@ -178,7 +181,7 @@ export const EdgeHandle = ({
       win.removeEventListener('pointerup', finish);
       win.removeEventListener('pointercancel', finish);
     };
-  }, [dragging, onMove, onClick]);
+  }, [dragging, onMove, onPositionSettled, onClick]);
 
   useEffect(() => {
     const onResize = skipHookFunc(() => {
@@ -189,12 +192,14 @@ export const EdgeHandle = ({
       const relative = toRelativePosition(position, viewportRef.current);
 
       viewportRef.current = { width: win.innerWidth, height: win.innerHeight };
-      onMove(fromRelativePosition(relative, viewportRef.current));
+      const next = fromRelativePosition(relative, viewportRef.current);
+      onMove(next);
+      onPositionSettled(next);
     });
 
     win.addEventListener('resize', onResize);
     return () => win.removeEventListener('resize', onResize);
-  }, [position, onMove]);
+  }, [position, onMove, onPositionSettled]);
 
   const dockedLeft = isDockedLeft(position);
 

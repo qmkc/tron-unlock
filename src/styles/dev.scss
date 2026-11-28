@@ -1,0 +1,223 @@
+@use 'sass:color';
+@use 'shared/index' as *;
+
+// styles-lms-main
+$bp-sidebar: 768px;
+
+$brand: #1fb5c0;
+$sidebar-w: 260px;
+
+// 遮罩 < 側欄 < 漢堡按鈕
+$z-backdrop: 10000;
+$z-sidebar: $z-backdrop + 1;
+$z-toggle: $z-backdrop + 2;
+
+$ease-fast: 0.2s ease-in-out;
+
+$sidebar-open: 'html.mk-tc-rwd-sidebar-open';
+
+.header .menu {
+  @include below(1080px) {
+    display: none;
+  }
+}
+
+// ========================================
+// tc-v 1.77.125532-hotfix-v1-77-89ae9a65
+// > 65748-ba313536.css
+// ========================================
+
+// 左側導航
+.user-index.row {
+  @include below($bp-sidebar) {
+    > .menu-side {
+      position: fixed !important;
+      inset: 0 auto 0 0;
+      z-index: $z-sidebar;
+      width: $sidebar-w !important;
+      max-width: 85vw;
+      overflow-y: auto;
+      float: none !important;
+      background: #fff;
+      box-shadow: 2px 0 12px rgba(0, 0, 0, 0.2);
+      transform: translateX(-105%);
+      transition: transform $ease-fast;
+
+      .user-menu {
+        width: 100% !important;
+        min-height: 100%;
+      }
+
+      #{$sidebar-open} & {
+        transform: translateX(0);
+      }
+    }
+
+    > .right-side {
+      width: 100% !important;
+      margin-left: 0 !important;
+      float: none !important;
+    }
+  }
+}
+
+// ===== 漢堡按鈕 =====
+.mk-tc-rwd-sidebar-toggle {
+  $size: 52px;
+  $bar-w: 22px;
+  $bar-h: 2.5px;
+  $bar-gap: 5px;
+  $bar-shift: $bar-h + $bar-gap; // 上下橫條移到中線的距離
+
+  display: none;
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: $z-toggle;
+  width: $size;
+  height: $size;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  gap: $bar-gap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  background: $brand !important;
+
+  @include below($bp-sidebar) {
+    display: flex !important;
+  }
+
+  &:hover,
+  &:active {
+    background: color.adjust($brand, $lightness: -5%) !important;
+
+    span {
+      background: #eee;
+    }
+  }
+
+  span {
+    display: block;
+    width: $bar-w;
+    height: $bar-h;
+    border-radius: 2px;
+    background: #fff;
+    transition:
+      transform $ease-fast,
+      opacity $ease-fast;
+
+    #{$sidebar-open} & {
+      &:nth-child(1) {
+        transform: translateY($bar-shift) rotate(45deg);
+      }
+
+      &:nth-child(2) {
+        opacity: 0;
+      }
+
+      &:nth-child(3) {
+        transform: translateY(-$bar-shift) rotate(-45deg);
+      }
+    }
+  }
+}
+
+// ===== 遮罩 =====
+.mk-tc-rwd-sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: $z-backdrop;
+  background: rgba(0, 0, 0, 0.4);
+
+  @include below($bp-sidebar) {
+    #{$sidebar-open} & {
+      display: block;
+    }
+  }
+}
+
+// ---- 課程列表 [ /user/courses ] ----
+.teaching-class-header {
+  display: grid;
+  justify-content: space-between;
+  grid-template-areas: 'a b' 'c c';
+  grid-template-columns: auto auto;
+  gap: 0.5rem;
+
+  height: auto !important;
+
+  .left,
+  .right {
+    float: none !important;
+  }
+
+  > .operations {
+    grid-area: a;
+  }
+
+  .filter-wrapper {
+    grid-area: b;
+    justify-self: end;
+    left: unset !important;
+    position: relative !important;
+  }
+
+  > .search-section {
+    grid-area: c;
+    display: flex;
+    gap: 0.5rem;
+    width: 90%;
+    margin: 0 auto !important;
+
+    .search-key {
+      flex: 1;
+    }
+  }
+
+  @media (min-width: 768px) {
+    grid-template-columns: auto auto auto;
+    grid-template-areas: 'a b c';
+  }
+}
+
+.user-courses {
+  .filter-conditions {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important;
+  }
+
+  .course {
+    .course-content {
+      > :not(.right) {
+        display: flow-root;
+      }
+
+      .course-code-row {
+        width: auto !important;
+      }
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+
+      .course-cover {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        width: 40% !important;
+        max-width: 140px !important;
+        max-height: 76px !important;
+        margin: unset !important;
+
+        > img {
+          width: 100% !important;
+          height: auto !important;
+          aspect-ratio: 140 / 76;
+          object-fit: cover;
+        }
+      }
+    }
+  }
+}

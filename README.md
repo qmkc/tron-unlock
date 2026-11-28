@@ -10,7 +10,7 @@
 ## 環境需求
 
 - Node.js 20 以上
-- npm
+- [pnpm](https://pnpm.io/)
 - 瀏覽器需安裝 [Tampermonkey](https://www.tampermonkey.net/)
 
 ## 注意事項
@@ -36,21 +36,26 @@ cd tron-unlock
 2. 安裝依賴套件：
 
 ```bash
-npm install
+pnpm install
 ```
 
 3. 建置專案：
 
 ```bash
-npm run build
+pnpm run build
 ```
 
-建置會產生兩種輸出：
+建置會產生三種輸出：
 
-- `dist-userscript/main.user.js`：單一檔案，貼進 **Tampermonkey** 新增腳本即可（`npm run build:userscript` 可單獨產生）。
-- `dist/`：Chrome 擴充功能（含 side panel），到 `chrome://extensions` 開發者模式「載入未封裝項目」選擇這個目錄；`release/` 底下也會產生對應的 zip（`npm run build:extension` 可單獨產生）。
+- `dist-userscript/main.user.js`：單一檔案，貼進 **Tampermonkey** 新增腳本即可（`pnpm run build:userscript` 可單獨產生）。
+- `dist/`：Chrome 擴充功能（含 side panel），到 `chrome://extensions` 開發者模式「載入未封裝項目」選擇這個目錄；`release/` 底下也會產生對應的 zip（`pnpm run build:extension` 可單獨產生）。
+- `dist-firefox/`：Firefox 擴充功能（無 side panel，面板一律走內嵌模式），到 `about:debugging` →「此 Firefox」→「載入臨時附加元件」選擇此目錄內的 `manifest.json`；`release/` 底下也會產生對應的 zip（`pnpm run build:firefox` 可單獨產生）。
 
-4. 依你使用的方式安裝上述其中一種（或兩種都裝）。
+開發時也可用 `pnpm run dev:extension`／`pnpm run dev:firefox` 啟動對應瀏覽器擴充功能的即時重載開發伺服器（載入 `dist/`／`dist-firefox/` 一次後，之後編輯原始碼會自動更新）。
+
+`pnpm run dev`（或 `dev:userscript`）則是 Tampermonkey 版的即時開發模式：第一次執行會自動跳出安裝頁，裝好之後改原始碼存檔，下次重新整理目標網站就會自動抓到新版本。因為目標網站都是 https，開發伺服器也會用自簽憑證跑在 https 上（避免被瀏覽器的 mixed-content 擋掉）——第一次使用請先直接打開開發伺服器網址（例如 `https://localhost:5173`）、手動接受瀏覽器的「不安全」警告一次，Tampermonkey 才能成功載入。
+
+4. 依你使用的方式安裝上述其中一種（或多種都裝）。
 
 5. 開啟 **相關 ULearn/TronClass 網站**，腳本將自動啟用。
 

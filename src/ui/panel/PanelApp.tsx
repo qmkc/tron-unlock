@@ -1,4 +1,4 @@
-import type { ConfigData } from '@/core/feature/types';
+import type { ConfigData, FeatureId } from '@/core/feature/types';
 import { injectStyle } from '@/utils';
 
 import type { PanelCategoryItem, PanelClient } from './client';
@@ -18,7 +18,7 @@ import {
 } from './persistence';
 import style from './style.scss?inline';
 
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 
 export interface PanelAppProps {
   client: PanelClient;
@@ -103,9 +103,29 @@ export const PanelApp = ({
     onToggleReady(() => setOpen((v) => !v));
   }, [onToggleReady]);
 
-  const toggleOpen = () => {
+  const toggleOpen = useCallback(() => {
     setOpen((prev) => !prev);
-  };
+  }, []);
+
+  const handleMove = useCallback((pos: PanelPosition) => {
+    setOpen(false);
+    setHandlePosition(pos);
+  }, []);
+
+  const handlePositionSettled = useCallback((pos: PanelPosition) => {
+    void saveBubblePosition(pos);
+  }, []);
+
+  const handleFeatureToggle = useCallback(
+    (id: FeatureId, enabled: boolean) => void client.setEnabled(id, enabled),
+    [client],
+  );
+
+  const handleFeatureFieldChange = useCallback(
+    (id: FeatureId, key: string, value: unknown) =>
+      void client.setConfig(id, { [key]: value } as Partial<ConfigData>),
+    [client],
+  );
 
   // search filter
   const filtered = useMemo(() => {
@@ -215,14 +235,8 @@ export const PanelApp = ({
                     <FeatureRow
                       key={item.id}
                       item={item}
-                      onToggle={(enabled) =>
-                        void client.setEnabled(item.id, enabled)
-                      }
-                      onFieldChange={(key, value) =>
-                        void client.setConfig(item.id, {
-                          [key]: value,
-                        } as Partial<ConfigData>)
-                      }
+                      onToggle={handleFeatureToggle}
+                      onFieldChange={handleFeatureFieldChange}
                     />
                   ))}
                 </div>
@@ -245,11 +259,8 @@ export const PanelApp = ({
           position={position}
           onClick={toggleOpen}
           onDraggingChange={setDragging}
-          onMove={(pos) => {
-            setOpen(false);
-            setHandlePosition(pos);
-            void saveBubblePosition(pos);
-          }}
+          onMove={handleMove}
+          onPositionSettled={handlePositionSettled}
         />
       )}
     </div>

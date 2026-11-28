@@ -50,7 +50,7 @@ export default [
       'import/no-duplicates': 'error',
 
       'no-debugger': 'error',
-      eqeqeq: ['error', 'always'],
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
       curly: ['error', 'multi-line'],
     },
   },

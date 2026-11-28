@@ -2,6 +2,7 @@ export * from './base';
 export * from './dom';
 export * from './format';
 export * from './lib';
+export * from './tronclass';
 export * from './type';
 
 export const clamp = (v: number, min: number, max: number) => {

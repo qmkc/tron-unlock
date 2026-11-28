@@ -1,0 +1,16 @@
+{
+  "zh_TW": {
+    "name": "響應式",
+    "groups": {
+      "pages": {
+        "name": "頁面修正",
+        "features": {
+          "example-page": {
+            "name": "範例頁面（假資料，待替換）",
+            "description": "示範用的 FAKE 項目，對應 rules.ts 裡的 example-page 規則，請替換成實際頁面。"
+          }
+        }
+      }
+    }
+  }
+}

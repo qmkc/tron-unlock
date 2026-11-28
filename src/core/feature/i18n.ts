@@ -1,6 +1,6 @@
 import type { FeatureCategoryId, FeatureGroupId, LeafFeatureId } from './types';
 import type { BaseTranslations, RecursivePartial } from '../i18n';
-import { DEFAULT_LOCALE, I18nContext, i18nManager } from '../i18n';
+import { deepMerge, DEFAULT_LOCALE, I18nContext, i18nManager } from '../i18n';
 
 export interface FeatureFieldTranslationInfo {
   name: string;
@@ -92,20 +92,6 @@ const EMPTY_CATEGORY: CategoryTranslationRegistry = {
   zh_TW: { name: '', groups: {} },
 };
 
-const isDict = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-const deepMerge = (target: unknown, source: unknown): unknown => {
-  if (!isDict(target) || !isDict(source)) return source;
-
-  const output: Record<string, unknown> = { ...target };
-  for (const key of Object.keys(source)) {
-    output[key] =
-      key in target ? deepMerge(target[key], source[key]) : source[key];
-  }
-  return output;
-};
-
 /**
  * Per-category translation data, built up incrementally as each category's
  * `builder.tab(...)`/`tab.group(...)` calls register their own name,
@@ -120,6 +106,20 @@ const deepMerge = (target: unknown, source: unknown): unknown => {
 export const createCategoryTranslationStore = () => {
   const store = new Map<FeatureCategoryId, CategoryTranslationRegistry>();
 
+  // `I18nContext`s are cheap value-wrappers over `store`'s data, but
+  // `get*I18nContext` is called once per feature on every route evaluation -
+  // caching them per (category) / (category, group) avoids reallocating one
+  // for every feature on every route change. Invalidated below whenever a
+  // category's translation data actually changes.
+  const categoryContextCache = new Map<
+    FeatureCategoryId,
+    I18nContext<CategoryTranslationRegistry>
+  >();
+  const groupContextCache = new Map<
+    FeatureCategoryId,
+    Map<FeatureGroupId | undefined, I18nContext<FeatureGroupTranslation>>
+  >();
+
   const registerCategoryTranslations = (
     category: FeatureCategoryId,
     data: PartialTranslations<CategoryTranslationRegistry>,
@@ -129,6 +129,8 @@ export const createCategoryTranslationStore = () => {
       category,
       deepMerge(current, data) as CategoryTranslationRegistry,
     );
+    categoryContextCache.delete(category);
+    groupContextCache.delete(category);
   };
 
   const registerGroupTranslations = (
@@ -153,23 +155,41 @@ export const createCategoryTranslationStore = () => {
 
   const getCategoryI18nContext = (
     category: FeatureCategoryId,
-  ): I18nContext<CategoryTranslationRegistry> =>
-    new I18nContext(store.get(category) ?? EMPTY_CATEGORY, i18nManager);
+  ): I18nContext<CategoryTranslationRegistry> => {
+    let ctx = categoryContextCache.get(category);
+    if (!ctx) {
+      ctx = new I18nContext(store.get(category) ?? EMPTY_CATEGORY, i18nManager);
+      categoryContextCache.set(category, ctx);
+    }
+    return ctx;
+  };
 
   const getGroupI18nContext = (
     category: FeatureCategoryId,
     group?: FeatureGroupId,
   ): I18nContext<FeatureGroupTranslation> => {
-    const categoryData = store.get(category);
-    const localeDict = categoryData?.[DEFAULT_LOCALE];
-    const groupContent = group ? localeDict?.groups?.[group] : undefined;
+    let byGroup = groupContextCache.get(category);
+    if (!byGroup) {
+      byGroup = new Map();
+      groupContextCache.set(category, byGroup);
+    }
 
-    if (!groupContent) return new I18nContext(EMPTY_GROUP, i18nManager);
+    let ctx = byGroup.get(group);
+    if (!ctx) {
+      const categoryData = store.get(category);
+      const localeDict = categoryData?.[DEFAULT_LOCALE];
+      const groupContent = group ? localeDict?.groups?.[group] : undefined;
 
-    return new I18nContext(
-      { [DEFAULT_LOCALE]: groupContent } as FeatureGroupTranslation,
-      i18nManager,
-    );
+      ctx = groupContent
+        ? new I18nContext(
+            { [DEFAULT_LOCALE]: groupContent } as FeatureGroupTranslation,
+            i18nManager,
+          )
+        : new I18nContext(EMPTY_GROUP, i18nManager);
+
+      byGroup.set(group, ctx);
+    }
+    return ctx;
   };
 
   return {
