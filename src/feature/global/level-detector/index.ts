@@ -7,6 +7,7 @@ export const createHumanLikePointerBehavior = (
   win: Window,
 ): (() => void) => {
   let stopped = false;
+  let timer: ReturnType<typeof win.setTimeout> | undefined;
 
   const screenW = () => win.innerWidth;
   const screenH = () => win.innerHeight;
@@ -65,13 +66,23 @@ export const createHumanLikePointerBehavior = (
 
   const loop = () => {
     if (stopped) return;
+    if (target.visibilityState === 'hidden') return;
 
     step();
     // Aim for around 60-70 events per second, but add some randomness to avoid being too regular
-    setTimeout(loop, 16 + Math.random() * 80);
+    timer = win.setTimeout(loop, 16 + Math.random() * 80);
   };
 
+  const onVisibilityChange = () => {
+    if (!stopped && target.visibilityState === 'visible') loop();
+  };
+
+  target.addEventListener('visibilitychange', onVisibilityChange);
   loop();
 
-  return () => (stopped = true);
+  return () => {
+    stopped = true;
+    win.clearTimeout(timer);
+    target.removeEventListener('visibilitychange', onVisibilityChange);
+  };
 };

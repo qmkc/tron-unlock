@@ -133,7 +133,6 @@ const createExtensionStorageAdapter = (
     return new Promise((resolve, reject) => {
       try {
         const result = storageArea[method](...args, (res: T) => {
-          // TODO check runtime.lastError for Chrome callback errors
           const err = (globalThis as any).chrome?.runtime?.lastError;
           if (err) return reject(err);
           resolve(res);

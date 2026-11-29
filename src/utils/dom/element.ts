@@ -1,5 +1,3 @@
-// import { MK_BASE_CLASS } from '@/constants';
-
 import { MK_BASE_CLASS } from '@/constants';
 
 import type { ComponentChild } from 'preact';

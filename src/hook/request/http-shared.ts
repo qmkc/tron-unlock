@@ -149,3 +149,16 @@ export interface HTTPRequestInfo {
   headers: Record<string, string>;
 }
 //#endregion
+
+//#region Shared request-info helpers (fetch.ts and xhr.ts both build an
+// `HTTPRequestInfo` from their own raw args - these two bits were
+// previously duplicated between them)
+
+export const normalizeHttpMethod = (
+  method: string,
+): HTTPRequestInfo['method'] =>
+  method.toUpperCase() as HTTPRequestInfo['method'];
+
+export const resolveRequestUrl = (url: string | URL): URL =>
+  url instanceof URL ? url : new URL(url, win.location.href);
+//#endregion

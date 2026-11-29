@@ -51,8 +51,7 @@ export const toRelativePosition = (
   position: PanelPosition,
   viewport: ViewportSize,
 ): RelativeBubblePosition => ({
-  side:
-    position.x + HANDLE_WIDTH / 2 < viewport.width / 2 ? 'left' : 'right',
+  side: position.x + HANDLE_WIDTH / 2 < viewport.width / 2 ? 'left' : 'right',
   yPercent: (position.y / viewport.height) * 100,
 });
 
@@ -102,6 +101,9 @@ export const EdgeHandle = ({
 
   const [dragging, setDragging] = useState(false);
   const [dragActive, setDragActive] = useState(false);
+
+  const positionRef = useRef(position);
+  positionRef.current = position;
 
   const handlePointerDown = (e: PointerEvent) => {
     handleRef.current?.setPointerCapture(e.pointerId);
@@ -184,22 +186,34 @@ export const EdgeHandle = ({
   }, [dragging, onMove, onPositionSettled, onClick]);
 
   useEffect(() => {
+    let settleTimer: number | undefined;
+
     const onResize = skipHookFunc(() => {
       // Read the docked side + y% against the viewport size the position
       // was last valid for, then re-derive pixels against the new one - a
       // plain re-clamp would compare stale pixels to the new width/height
       // and could flip sides or drift toward the top on a big resize.
-      const relative = toRelativePosition(position, viewportRef.current);
+      const relative = toRelativePosition(
+        positionRef.current,
+        viewportRef.current,
+      );
 
       viewportRef.current = { width: win.innerWidth, height: win.innerHeight };
       const next = fromRelativePosition(relative, viewportRef.current);
       onMove(next);
-      onPositionSettled(next);
+
+      // Resize fires continuously while dragging a window edge - persist
+      // only once it settles instead of writing to storage on every tick.
+      win.clearTimeout(settleTimer);
+      settleTimer = win.setTimeout(() => onPositionSettled(next), 200);
     });
 
     win.addEventListener('resize', onResize);
-    return () => win.removeEventListener('resize', onResize);
-  }, [position, onMove, onPositionSettled]);
+    return () => {
+      win.removeEventListener('resize', onResize);
+      win.clearTimeout(settleTimer);
+    };
+  }, [onMove, onPositionSettled]);
 
   const dockedLeft = isDockedLeft(position);
 

@@ -1,6 +1,11 @@
 import { win } from '@/utils/dom';
 
-import { httpRequestHookManager, type HTTPRequestInfo } from './http-shared';
+import {
+  httpRequestHookManager,
+  type HTTPRequestInfo,
+  normalizeHttpMethod,
+  resolveRequestUrl,
+} from './http-shared';
 import { bound, hookManager } from '../function-hook';
 
 const buildHeadersObject = (headers: Headers): Record<string, string> => {
@@ -14,8 +19,8 @@ const buildHeadersObject = (headers: Headers): Record<string, string> => {
 };
 
 export const buildRequestInfo = (request: Request): HTTPRequestInfo => ({
-  method: request.method.toUpperCase() as HTTPRequestInfo['method'],
-  url: new URL(request.url, location.href),
+  method: normalizeHttpMethod(request.method),
+  url: resolveRequestUrl(request.url),
   headers: buildHeadersObject(request.headers),
 });
 

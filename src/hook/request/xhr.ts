@@ -1,7 +1,12 @@
 import { setHiddenProperty } from '@/utils';
 import { win } from '@/utils/dom';
 
-import { httpRequestHookManager, type HTTPRequestInfo } from './http-shared';
+import {
+  httpRequestHookManager,
+  type HTTPRequestInfo,
+  normalizeHttpMethod,
+  resolveRequestUrl,
+} from './http-shared';
 import { bound, hookManager } from '../function-hook';
 
 export const REQUEST_CONTEXT_SYMBOL = Symbol('XHR_REQUEST_CONTEXT');
@@ -33,10 +38,9 @@ export const initializeXHRHook = () => {
     // args: method, url, async?, username?, password?
     const [method, url] = args;
 
-    // TODO optimization (use buildRequestInfo or ... ?)
     const requestContext = {
-      method: method.toUpperCase() as HTTPRequestInfo['method'],
-      url: url instanceof URL ? url : new URL(url, location.href),
+      method: normalizeHttpMethod(method),
+      url: resolveRequestUrl(url),
       headers: {}, // wait for `setRequestHeader` to populate
     } satisfies HTTPRequestInfo;
 

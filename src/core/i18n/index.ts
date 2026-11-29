@@ -118,6 +118,9 @@ type ObjectKeysWithoutSuffix<T extends BaseTranslations<unknown>> =
 export class I18nContext<T extends BaseTranslations<unknown>> {
   #manager: I18nManager;
   translations: T;
+  // `t()` runs on every render for the same literal keys - cache the
+  // parsed path instead of re-stripping/splitting the key every call.
+  #pathCache = new Map<string, string[]>();
 
   constructor(translations: T, manager?: I18nManager) {
     this.#manager = manager ?? new I18nManager();
@@ -132,14 +135,22 @@ export class I18nContext<T extends BaseTranslations<unknown>> {
       | undefined;
   }
 
+  #parsePath(key: string): string[] {
+    const cached = this.#pathCache.get(key);
+    if (cached) return cached;
+
+    const cleanPath = key.replace(/(\{\}|\[\])$/, '');
+    const parts = cleanPath.split('.').filter(Boolean);
+    this.#pathCache.set(key, parts);
+    return parts;
+  }
+
   t<K extends string & TranslationKeysOf<T>>(
     key: K,
     ...args: unknown[]
   ): GetPathType<T[typeof DEFAULT_LOCALE], K> {
     const targetDict = this.currentDict;
-
-    const cleanPath = key.replace(/(\{\}|\[\])$/, '');
-    const parts = cleanPath.split('.').filter(Boolean);
+    const parts = this.#parsePath(key);
 
     let current: unknown = targetDict;
     for (const part of parts) {
