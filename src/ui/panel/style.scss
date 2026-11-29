@@ -162,7 +162,6 @@ $FAST: 0.15s ease;
   border: 1px solid var(--mk-border);
   border-right: none;
   border-radius: 12px;
-  box-shadow: var(--mk-shadow);
   overflow: hidden;
   font-size: 14.5px;
   line-height: 1.5;
@@ -173,6 +172,7 @@ $FAST: 0.15s ease;
   &.is-open {
     left: $EXPAND_WIDTH + $PANEL_GAP !important;
     transform: translateY(-50%) !important;
+    box-shadow: var(--mk-shadow);
 
     &[data-side='right'] {
       right: $EXPAND_WIDTH + $PANEL_GAP;

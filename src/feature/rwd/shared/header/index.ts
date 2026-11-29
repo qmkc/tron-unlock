@@ -18,7 +18,7 @@ export const headerNavApply = () => {
       mountTo: headerRow,
       ariaLabel: '開啟選單',
       scrollLock: false,
-      // backdrop: false,
+      backdrop: false,
       panel: headerRow.parentElement!,
       closeOnLinkSelector: 'a:not(.entry)',
     }).destroy;
