@@ -1,7 +1,8 @@
 @use 'sass:map';
 @use 'sass:color';
 
-@use 'shared/index' as *;
+@use 'index' as *;
+@use 'tokens' as *;
 
 @function rwd-drawer-prefix($name) {
   @return 'mk-tc-rwd-#{$name}';
@@ -25,7 +26,7 @@
   $bp,
   $width: 260px,
   $z-base: 10000,
-  $ease: 0.2s ease-in-out
+  $ease: $ease-fast
 ) {
   @include below($bp) {
     position: fixed !important;
@@ -51,7 +52,7 @@
 @mixin rwd-drawer-bars(
   $name,
   $color: #fff,
-  $ease: 0.2s ease-in-out,
+  $ease: $ease-fast,
   $bar-w: 22px,
   $bar-h: 2.5px,
   $bar-gap: 5px
@@ -94,7 +95,7 @@
   $bp,
   $brand,
   $z-base: 10000,
-  $ease: 0.2s ease-in-out,
+  $ease: $ease-fast,
   $size: 52px
 ) {
   $prefix: rwd-drawer-prefix($name);

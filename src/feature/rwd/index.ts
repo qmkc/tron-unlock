@@ -7,10 +7,24 @@ import type {
 
 import rwdI18n from './_i18n.json';
 import { createResponsiveFeature } from './engine';
-import { rules } from './pages';
+import { routesUsingLayout, rules } from './pages';
+import { createLayoutRules } from './shared/rules';
 
 export type RwdI18nType = typeof rwdI18n;
 export type RwdGroupI18nType = RwdI18nType['zh_TW']['groups'];
+
+const layoutRules = createLayoutRules(routesUsingLayout);
+
+const createRwdLayoutPlugins = <
+  TI18n extends CategoryTranslationRegistry = CategoryTranslationRegistry,
+>(
+  group: GroupBuilder<
+    FeatureGroupTranslation<RwdGroupI18nType['layout']>,
+    TI18n
+  >,
+) => {
+  layoutRules.forEach((rule) => group.append(createResponsiveFeature(rule)));
+};
 
 const createRwdPagesPlugins = <
   TI18n extends CategoryTranslationRegistry = CategoryTranslationRegistry,
@@ -24,5 +38,8 @@ const createRwdPagesPlugins = <
 };
 
 export const createRwdFeatureModule = (tab: TabBuilder) => {
-  tab.withI18n(rwdI18n).group('pages', createRwdPagesPlugins);
+  tab
+    .withI18n(rwdI18n)
+    .group('layout', createRwdLayoutPlugins)
+    .group('pages', createRwdPagesPlugins);
 };

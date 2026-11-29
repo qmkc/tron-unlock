@@ -1,7 +1,7 @@
-@use 'shared/index' as *;
-@use '../components/menu-open.scss' as *;
+@use 'index' as *;
+@use 'tokens' as *;
+@use 'components/menu-open' as *;
 
-$bp-sidebar: 768px;
 $brand: #1fb5c0;
 
 // ========================================
@@ -12,10 +12,19 @@ $brand: #1fb5c0;
 // 左側導航
 .user-index.row {
   > .menu-side {
+    overflow: hidden !important;
+
     @include rwd-drawer-panel('sidebar', $bp-sidebar) {
       .user-menu {
-        width: 100% !important;
-        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+        max-height: 100%;
+
+        .menu {
+          min-height: 0;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+        }
       }
     }
   }

@@ -1,14 +1,10 @@
-@use 'sass:math';
-
-@use 'shared/index' as *;
-@use '../components/menu-open.scss' as *;
-
-$bp-nav: 900px;
+@use 'index' as *;
+@use 'tokens' as *;
+@use 'components/menu-open' as *;
 
 $header-bg: rgb(58, 68, 92); // 與原 header 底色一致
 $header-h: 50px;
 $side-w: 48px; // 左側站台選單寬度
-$ease-fast: 0.2s ease-in-out;
 
 $header-content-margin-x: 10px;
 
@@ -35,10 +31,9 @@ $sites-menu-width: 48px;
   display: none;
 }
 
-@include below(900px) {
+@include below($bp-nav) {
   .header {
     padding: 0;
-    z-index: rwd-drawer-z(10000, toggle);
     display: flex;
 
     > .layout-row {
@@ -111,6 +106,8 @@ $sites-menu-width: 48px;
     }
 
     #{$nav-open} & {
+      z-index: rwd-drawer-z(10000, toggle);
+
       li.autocollapse-item,
       li.header-item:not(
           .notifications,

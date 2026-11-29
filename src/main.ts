@@ -5,11 +5,7 @@ import { createPersistingLocalClient } from './ui/panel/client';
 import { mountInlinePanel } from './ui/panel/mount';
 
 import './utils/preact-global-class';
-import './styles/site/global.scss';
-
-if (import.meta.env.DEV) {
-  void import('./styles/dev.scss');
-}
+import './global.scss';
 
 const printArtLog = () => {
   const art = `%c

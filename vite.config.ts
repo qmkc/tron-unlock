@@ -4,10 +4,10 @@ import {
   minifyCssHtmlPlugin,
   minifyImportedRawCssPlugin,
 } from './tools/plugin/minify-css-html.ts';
+import { scssLoadPaths } from './tools/scss-load-paths.ts';
 
 import { crx } from '@crxjs/vite-plugin';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
 import zip from 'vite-plugin-zip-pack';
 
@@ -35,9 +35,7 @@ export default defineConfig({
   },
   css: {
     preprocessorOptions: {
-      scss: {
-        loadPaths: [fileURLToPath(new URL('./src/styles', import.meta.url))],
-      },
+      scss: { loadPaths: scssLoadPaths },
     },
   },
   oxc: {

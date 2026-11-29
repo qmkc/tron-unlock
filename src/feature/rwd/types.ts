@@ -1,6 +1,8 @@
 import type { Feature } from '@/core';
 import type { MaybeArray } from '@/utils/type';
 
+import type { LayoutWidgetId } from './shared/widgets';
+
 export interface ResponsiveVariant {
   /**
    * Detects whether this variant's markup is present on the current page -
@@ -23,6 +25,11 @@ export interface ResponsiveVariant {
   apply?: MaybeArray<() => () => void> | void;
 }
 
+export interface LayoutWidget extends ResponsiveVariant {
+  /** Id this widget's rule registers under - see shared/widgets's `LAYOUT_WIDGET`. */
+  id: LayoutWidgetId;
+}
+
 export interface ResponsivePageRule {
   /** Becomes the feature's leaf id (`rwd.pages.<id>`). */
   id: string;
@@ -30,4 +37,11 @@ export interface ResponsivePageRule {
   route: Feature['test'];
   /** Candidate implementations for different school/version markup. */
   variants: ResponsiveVariant[];
+  /**
+   * Ids (from shared/widgets's `LAYOUT_WIDGET`) of shared layout widgets
+   * this page includes. A widget derives its own route from "which pages
+   * declared it" (see pages/index.ts's `routesUsingLayout`) instead of
+   * each widget hand-maintaining a duplicate of the same page list.
+   */
+  layout?: LayoutWidgetId[];
 }

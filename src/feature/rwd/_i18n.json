@@ -2,12 +2,29 @@
   "zh_TW": {
     "name": "響應式",
     "groups": {
+      "layout": {
+        "name": "共用版面",
+        "features": {
+          "header-nav": {
+            "name": "頂部選單收合",
+            "description": "小螢幕下把頂部導覽選單收合成漢堡選單抽屜。"
+          },
+          "dashboard-sidebar": {
+            "name": "側邊選單收合",
+            "description": "小螢幕下把左側側邊選單收合成可開關的抽屜。"
+          }
+        }
+      },
       "pages": {
         "name": "頁面修正",
         "features": {
-          "example-page": {
-            "name": "範例頁面（假資料，待替換）",
-            "description": "示範用的 FAKE 項目，對應 rules.ts 裡的 example-page 規則，請替換成實際頁面。"
+          "user-index": {
+            "name": "首頁版面調整",
+            "description": "調整使用者首頁（/user/index）在小螢幕下的版面排列。"
+          },
+          "user-courses": {
+            "name": "課程列表版面調整",
+            "description": "調整使用者課程列表（/user/courses）在小螢幕下的版面排列。"
           }
         }
       }

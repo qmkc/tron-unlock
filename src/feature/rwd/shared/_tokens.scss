@@ -1,0 +1,9 @@
+// Shared across header/sidebar drawers and the user dashboard pages.
+// Keep values here in sync — they mirror LMS theme breakpoints, not
+// arbitrary design choices.
+$ease-fast: 0.2s ease-in-out;
+
+$bp-nav: 900px; // header collapses into drawer
+$bp-dashboard: 850px; // dashboard left/right frames stack
+$bp-sidebar: 768px; // sidebar collapses into drawer
+$bp-sm: 650px; // small-screen single-column layouts

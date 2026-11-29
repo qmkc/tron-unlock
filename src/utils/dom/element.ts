@@ -35,19 +35,29 @@ export const createStyle = (css: string) => {
   return style;
 };
 
+export interface MountResult {
+  unmount: () => void;
+  container: HTMLElement;
+  containerParent: HTMLElement;
+}
+
 export const mount = (
   vnode: ComponentChild,
   root: HTMLElement,
-): (() => void) => {
+): MountResult => {
   const container = createElement('div');
   container.style.display = 'contents';
   root.appendChild(container);
 
   render(vnode, container);
 
-  return () => {
-    render(null, container!);
-    container!.remove();
+  return {
+    unmount: () => {
+      render(null, container);
+      container.remove();
+    },
+    container,
+    containerParent: root,
   };
 };
 

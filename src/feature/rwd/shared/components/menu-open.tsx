@@ -2,6 +2,8 @@ import { MK_HIDDEN_SCROLL_CLASS } from '@/constants';
 import { skipHookFunc } from '@/hook/skip';
 import { body, doc, mount, win } from '@/utils/dom/element';
 
+import { createRef } from 'preact';
+
 type RwdDrawerOptions = {
   name: string;
   breakpoint?: number;
@@ -21,11 +23,6 @@ export type RwdDrawerController = {
   destroy: () => void;
 };
 
-const lastChildOf = <T extends Element>(parent: Element, selector: string) => {
-  const list = parent.querySelectorAll<T>(`:scope > ${selector}`);
-  return list[list.length - 1] as T | undefined;
-};
-
 export const createRwdDrawer = ({
   name,
   breakpoint = 768,
@@ -41,8 +38,10 @@ export const createRwdDrawer = ({
   const scrollLockClass = `${MK_HIDDEN_SCROLL_CLASS}-rwd-${name}`;
   const htmlClassList = doc.documentElement.classList;
 
-  mount(
+  const btnRef = createRef<HTMLButtonElement>();
+  const btnMount = mount(
     <button
+      ref={btnRef}
       type="button"
       className={`${prefix}-toggle`}
       aria-label={ariaLabel}
@@ -55,21 +54,18 @@ export const createRwdDrawer = ({
     </button>,
     mountTo,
   );
-  const btn = lastChildOf<HTMLButtonElement>(mountTo, `.${prefix}-toggle`);
 
-  let backdropEl: HTMLElement | undefined;
-  if (backdrop) {
-    mount(
-      <div className={`${prefix}-backdrop`} onClick={() => close()}></div>,
-      body,
-    );
-    backdropEl = lastChildOf<HTMLElement>(body, `.${prefix}-backdrop`);
-  }
+  const backdropMount = backdrop
+    ? mount(
+        <div className={`${prefix}-backdrop`} onClick={() => close()}></div>,
+        body,
+      )
+    : undefined;
 
   const setOpen = (open?: boolean) => {
     const opened = htmlClassList.toggle(openClass, open);
     if (scrollLock) htmlClassList.toggle(scrollLockClass, opened);
-    btn?.setAttribute('aria-expanded', String(opened));
+    btnRef.current?.setAttribute('aria-expanded', String(opened));
   };
 
   const open = () => setOpen(true);
@@ -80,14 +76,14 @@ export const createRwdDrawer = ({
   const keydownHandler = skipHookFunc((e: KeyboardEvent) => {
     if (e.key !== 'Escape' || !isOpen()) return;
     close();
-    btn?.focus();
+    btnRef.current?.focus();
   });
 
   const clickHandler = skipHookFunc((e: MouseEvent) => {
     if (!panel || !isOpen()) return;
     const target = e.target as Node;
 
-    if (!panel.contains(target) && !btn?.contains(target)) {
+    if (!panel.contains(target) && !btnRef.current?.contains(target)) {
       close();
       return;
     }
@@ -110,14 +106,18 @@ export const createRwdDrawer = ({
   if (panel) doc.addEventListener('click', clickHandler);
   mql.addEventListener('change', mqlHandler);
 
+  let destroyed = false;
   const destroy = () => {
+    if (destroyed) return;
+    destroyed = true;
+
     doc.removeEventListener('keydown', keydownHandler);
     doc.removeEventListener('click', clickHandler);
     mql.removeEventListener('change', mqlHandler);
 
     close();
-    btn?.remove();
-    backdropEl?.remove();
+    btnMount.unmount();
+    backdropMount?.unmount();
   };
 
   return { open, close, toggle, isOpen, destroy };

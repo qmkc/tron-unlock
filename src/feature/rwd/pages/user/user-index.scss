@@ -1,12 +1,7 @@
-@use 'shared/index' as *;
-
-$bp-dashboard: 850px;
-$bp-sidebar: 768px;
-$bp-sm: 650px;
+@use 'index' as *;
+@use 'tokens' as *;
 
 $right-frame-w: 320px;
-
-$ease-fast: 0.2s ease-in-out;
 
 .user-dashboard {
   .content.row {

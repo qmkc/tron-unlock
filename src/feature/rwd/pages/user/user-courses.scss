@@ -1,4 +1,5 @@
-@use 'shared/index' as *;
+@use 'index' as *;
+@use 'tokens' as *;
 
 .teaching-class-header {
   display: grid;
@@ -80,7 +81,7 @@
         }
       }
 
-      @include below(650px) {
+      @include below($bp-sm) {
         .course-cover {
           width: 15% !important;
         }

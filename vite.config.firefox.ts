@@ -4,6 +4,7 @@ import {
   minifyCssHtmlPlugin,
   minifyImportedRawCssPlugin,
 } from './tools/plugin/minify-css-html.ts';
+import { scssLoadPaths } from './tools/scss-load-paths.ts';
 
 import { crx } from '@crxjs/vite-plugin';
 import path from 'path';
@@ -30,6 +31,11 @@ export default defineConfig({
   build: {
     outDir: 'dist-firefox',
     minify: false,
+  },
+  css: {
+    preprocessorOptions: {
+      scss: { loadPaths: scssLoadPaths },
+    },
   },
   oxc: {
     jsx: {

@@ -1,6 +1,7 @@
 import type { BaseStateType, ConfigData, Feature, GroupFeature } from '@/core';
 import { doc, injectStyle, toArray } from '@/utils';
 
+import type { LayoutWidgetId } from './shared/widgets';
 import type { ResponsivePageRule, ResponsiveVariant } from './types';
 
 /**
@@ -36,9 +37,11 @@ export const simpleRoute = (
   id: string,
   route: Feature['test'],
   optionsOrCss: (ResponsiveVariant | ResponsiveVariant[]) | string,
+  layout?: LayoutWidgetId[],
 ): ResponsivePageRule => ({
   id,
   route,
+  layout,
   variants: Array.isArray(optionsOrCss)
     ? optionsOrCss
     : [typeof optionsOrCss === 'string' ? { css: optionsOrCss } : optionsOrCss],
