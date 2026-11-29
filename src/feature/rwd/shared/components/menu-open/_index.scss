@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use 'sass:color';
 
-@use 'index' as *;
+@use '../../index' as *;
 @use 'tokens' as *;
 
 @function rwd-drawer-prefix($name) {

@@ -1,0 +1,107 @@
+@use 'index' as *;
+@use 'tokens' as *;
+
+// .teaching-class-header {
+//   display: grid;
+//   justify-content: space-between;
+//   grid-template-areas: 'a b' 'c c';
+//   grid-template-columns: auto auto;
+//   gap: 0.5rem;
+
+//   height: auto !important;
+
+//   .left,
+//   .right {
+//     float: none !important;
+//   }
+
+//   > .operations {
+//     grid-area: a;
+//   }
+
+//   .filter-wrapper {
+//     grid-area: b;
+//     justify-self: end;
+//     left: unset !important;
+//     position: relative !important;
+//   }
+
+//   > .search-section {
+//     grid-area: c;
+//     display: flex;
+//     gap: 0.5rem;
+//     width: 90%;
+//     margin: 0 auto !important;
+
+//     .search-key {
+//       flex: 1;
+//     }
+//   }
+
+//   @media (min-width: 768px) {
+//     grid-template-columns: auto auto auto;
+//     grid-template-areas: 'a b c';
+//   }
+// }
+
+// .user-courses {
+//   .filter-conditions {
+//     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important;
+//   }
+
+//   .course {
+//     .course-content {
+//       > :not(.right) {
+//         display: flow-root;
+//       }
+
+//       .course-code-row {
+//         width: auto !important;
+//       }
+//     }
+
+//     .item {
+//       display: flex;
+//       align-items: center;
+
+//       .course-cover {
+//         display: flex;
+//         align-items: center;
+//         flex-shrink: 0;
+//         width: 40% !important;
+//         max-width: 140px !important;
+//         max-height: 76px !important;
+//         margin: unset !important;
+
+//         > img {
+//           width: 100% !important;
+//           height: auto !important;
+//           aspect-ratio: 140 / 76;
+//           object-fit: cover;
+//         }
+//       }
+
+//       @include below($bp-sm) {
+//         .course-cover {
+//           width: 15% !important;
+//         }
+//         .course-content {
+//           width: auto !important;
+//         }
+//       }
+//       @include below(550px) {
+//         gap: 20px;
+//         flex-direction: column;
+
+//         .course-cover {
+//           width: 100% !important;
+//         }
+
+//         .course-content {
+//           width: auto !important;
+//           margin: 0 !important;
+//         }
+//       }
+//     }
+//   }
+// }
