@@ -1,4 +1,5 @@
 import type { Feature } from '@/core';
+import type { MaybeArray } from '@/utils/type';
 
 export interface ResponsiveVariant {
   /**
@@ -14,12 +15,12 @@ export interface ResponsiveVariant {
    * Use the `$css` tagged-template prefix (see other features' `injectStyle`
    * calls) to get it minified at build time.
    */
-  css?: string;
+  css?: string | string[];
   /**
    * For fixes CSS can't express (moving nodes, measuring layout, etc).
    * Return a cleanup to undo it when the feature is disabled.
    */
-  apply?: () => (() => void) | void;
+  apply?: MaybeArray<() => () => void> | void;
 }
 
 export interface ResponsivePageRule {

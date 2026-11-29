@@ -1,5 +1,5 @@
 import type { BaseStateType, ConfigData, Feature, GroupFeature } from '@/core';
-import { doc, injectStyle } from '@/utils';
+import { doc, injectStyle, toArray } from '@/utils';
 
 import type { ResponsivePageRule, ResponsiveVariant } from './types';
 
@@ -22,12 +22,12 @@ export const createResponsiveFeature = (
     const variant = rule.variants.find((v) => v.detect?.(doc) ?? true);
     if (!variant) return;
 
-    const injected = variant.css ? injectStyle(variant.css) : null;
-    const cleanupApply = variant.apply?.();
+    const injectsCss = toArray(variant.css).map((css) => injectStyle(css));
+    const cleanupApply = toArray(variant.apply).map((apply) => apply?.());
 
     return () => {
-      injected?.remove();
-      cleanupApply?.();
+      injectsCss?.map?.((css) => css.remove());
+      cleanupApply?.map?.((cleanup) => cleanup?.());
     };
   },
 });

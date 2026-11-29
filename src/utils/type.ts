@@ -6,6 +6,8 @@ export type RequiredAt<T, K extends keyof T> = Omit<T, K> &
 
 export type MaybePromise<T> = T | Promise<T>;
 
+export type MaybeArray<T> = T | T[];
+
 export const isFunction = (value: unknown): value is Function => {
   return typeof value === 'function';
 };

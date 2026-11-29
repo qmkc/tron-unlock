@@ -1,0 +1,216 @@
+@use 'sass:math';
+
+@use 'shared/index' as *;
+@use '../components/menu-open.scss' as *;
+
+$bp-nav: 900px;
+
+$header-bg: rgb(58, 68, 92); // 與原 header 底色一致
+$header-h: 50px;
+$side-w: 48px; // 左側站台選單寬度
+$ease-fast: 0.2s ease-in-out;
+
+$header-content-margin-x: 10px;
+
+$nav: 'nav';
+$nav-open: rwd-drawer-open($nav);
+$nav-toggle: '.#{rwd-drawer-prefix($nav)}-toggle';
+
+$collapsed: (
+  // 發現課程 / 資源 / 題庫
+  '> .layout-row > li.autocollapse-item',
+  // 我的主頁（含子選單）
+  'ul.menu.layout-menu > li.navigation',
+  // 行事曆
+  'ul.menu.layout-menu > li.text-title',
+  // 說明（含子選單）
+  'ul.menu.layout-menu > li.manual'
+);
+
+$menu: 'ul.menu.layout-menu';
+
+$sites-menu-width: 48px;
+
+.header #{$nav-toggle} {
+  display: none;
+}
+
+@include below(900px) {
+  .header {
+    padding: 0;
+    z-index: rwd-drawer-z(10000, toggle);
+    display: flex;
+
+    > .layout-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      width: 100%;
+      margin: 0 $header-content-margin-x;
+
+      // logo
+      > a:first-child {
+        order: 0;
+        flex: 1 1 0;
+        overflow: hidden;
+
+        .school-name {
+          margin: unset !important;
+
+          &.not-logo {
+            font-size: 1.2rem;
+          }
+        }
+
+        img.logo {
+          margin: 0 !important;
+          max-width: 100%;
+        }
+      }
+    }
+
+    .sites-menu-entry {
+      margin: 0 !important;
+      float: unset !important;
+    }
+
+    li.autocollapse-item,
+    .menu li.header-item:not(.notifications, .profile) {
+      display: none !important;
+    }
+
+    .menu {
+      .notifications,
+      .profile {
+        order: 2;
+      }
+    }
+
+    //
+
+    #{$nav-toggle} {
+      order: 9;
+      display: flex;
+      height: 80%;
+      margin-left: 10px;
+      flex: 0 0 44px;
+      background: transparent;
+
+      @include rwd-drawer-bars($nav, $color: #ffffffd9, $ease: $ease-fast);
+
+      &:hover,
+      &:focus-visible {
+        background: #ffffff14;
+        outline: none;
+
+        span {
+          background: #fff;
+        }
+      }
+    }
+
+    #{$nav-open} & {
+      li.autocollapse-item,
+      li.header-item:not(
+          .notifications,
+          .profile,
+          .header-vertical-split-line
+        ) {
+        order: 10;
+        display: flex !important;
+        flex-direction: column;
+        flex: 0 0 calc(100% + #{$side-w + $header-content-margin-x * 2});
+        margin: 0 0 0 #{($side-w + $header-content-margin-x) * -1};
+        height: auto !important;
+        background: var(--nav-bg-color, #3a445c);
+        border-top: 2px solid #f0c6c614;
+
+        a {
+          display: inline-block;
+          padding: 0 10px;
+          width: 100% !important;
+          height: 40px !important;
+          line-height: 40px !important;
+          color: #ffffffe6 !important;
+
+          &:hover {
+            background: #ffffff14 !important;
+            color: #fff !important;
+          }
+        }
+      }
+
+      ul li {
+        a .entry {
+          pointer-events: none;
+          font-size: 12px;
+          color: #ffffff80 !important;
+          height: 32px !important;
+          line-height: 32px !important;
+        }
+      }
+
+      ul.menu.layout-menu {
+        display: contents;
+
+        li {
+          i.font-down-arrow {
+            display: none !important;
+          }
+
+          &.text-title {
+            > a::after {
+              content: '行事曆';
+              vertical-align: middle;
+            }
+
+            i.icon {
+              margin-right: 8px;
+            }
+          }
+
+          &.manual {
+            > a::after {
+              content: '說明';
+              vertical-align: middle;
+            }
+
+            i.icon {
+              display: none;
+            }
+          }
+
+          &.navigation,
+          &.manual {
+            > .dropdown-list {
+              display: block !important;
+              position: static !important;
+              width: auto !important;
+              padding: 0 0 4px !important;
+              background: transparent !important;
+              border: 0 !important;
+              box-shadow: none !important;
+
+              li {
+                background: transparent !important;
+
+                a {
+                  padding: 0 20px 0 36px !important;
+                }
+              }
+            }
+
+            > a.entry {
+              pointer-events: none;
+              font-size: 12px;
+              color: #ffffff80 !important;
+              height: 32px !important;
+              line-height: 32px !important;
+            }
+          }
+        }
+      }
+    }
+  }
+}

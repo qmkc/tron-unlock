@@ -1,0 +1,144 @@
+@use 'sass:map';
+@use 'sass:color';
+
+@use 'shared/index' as *;
+
+@function rwd-drawer-prefix($name) {
+  @return 'mk-tc-rwd-#{$name}';
+}
+
+@function rwd-drawer-open($name) {
+  @return 'html.#{rwd-drawer-prefix($name)}-open';
+}
+
+@function rwd-drawer-z($z-base, $layer) {
+  $offsets: (
+    backdrop: 0,
+    panel: 1,
+    toggle: 2,
+  );
+  @return $z-base + map.get($offsets, $layer);
+}
+
+@mixin rwd-drawer-panel(
+  $name,
+  $bp,
+  $width: 260px,
+  $z-base: 10000,
+  $ease: 0.2s ease-in-out
+) {
+  @include below($bp) {
+    position: fixed !important;
+    inset: 0 auto 0 0;
+    z-index: rwd-drawer-z($z-base, panel);
+    width: $width !important;
+    max-width: 85vw;
+    overflow-y: auto;
+    float: none !important;
+    background: #fff;
+    box-shadow: 2px 0 12px #00000033;
+    transform: translateX(-105%);
+    transition: transform $ease;
+
+    @content;
+
+    #{rwd-drawer-open($name)} & {
+      transform: translateX(0);
+    }
+  }
+}
+
+@mixin rwd-drawer-bars(
+  $name,
+  $color: #fff,
+  $ease: 0.2s ease-in-out,
+  $bar-w: 22px,
+  $bar-h: 2.5px,
+  $bar-gap: 5px
+) {
+  $bar-shift: $bar-h + $bar-gap;
+
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $bar-gap;
+
+  span {
+    display: block;
+    width: $bar-w;
+    height: $bar-h;
+    border-radius: 2px;
+    background: $color;
+    transition:
+      transform $ease,
+      opacity $ease;
+
+    #{rwd-drawer-open($name)} & {
+      &:nth-child(1) {
+        transform: translateY($bar-shift) rotate(45deg);
+      }
+
+      &:nth-child(2) {
+        opacity: 0;
+      }
+
+      &:nth-child(3) {
+        transform: translateY(-$bar-shift) rotate(-45deg);
+      }
+    }
+  }
+}
+
+@mixin rwd-drawer-controls(
+  $name,
+  $bp,
+  $brand,
+  $z-base: 10000,
+  $ease: 0.2s ease-in-out,
+  $size: 52px
+) {
+  $prefix: rwd-drawer-prefix($name);
+  $open: rwd-drawer-open($name);
+
+  .#{$prefix}-toggle {
+    display: none;
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: rwd-drawer-z($z-base, toggle);
+    width: $size;
+    height: $size;
+    border-radius: 50%;
+    box-shadow: 0 3px 10px #00000059;
+    background: $brand !important;
+
+    @include rwd-drawer-bars($name, $ease: $ease);
+
+    @include below($bp) {
+      display: flex !important;
+    }
+
+    &:hover,
+    &:active {
+      background: color.adjust($brand, $lightness: -5%) !important;
+
+      span {
+        background: #eee;
+      }
+    }
+  }
+
+  .#{$prefix}-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: rwd-drawer-z($z-base, backdrop);
+    background: rgba(0, 0, 0, 0.4);
+
+    @include below($bp) {
+      #{$open} & {
+        display: block;
+      }
+    }
+  }
+}

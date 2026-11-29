@@ -16,3 +16,6 @@ export const rand = (min: number, max: number) => {
 export const pick = <T>(arr: T[]) => {
   return arr[Math.floor(Math.random() * arr.length)];
 };
+
+export const toArray = <T>(value: T | readonly T[] | null | undefined): T[] =>
+  !value ? [] : Array.isArray(value) ? [...value] : [value as T];

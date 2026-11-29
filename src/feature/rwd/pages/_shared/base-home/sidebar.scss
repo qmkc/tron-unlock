@@ -1,0 +1,32 @@
+@use 'shared/index' as *;
+@use '../components/menu-open.scss' as *;
+
+$bp-sidebar: 768px;
+$brand: #1fb5c0;
+
+// ========================================
+// tc-v 1.77.125532-hotfix-v1-77-89ae9a65
+// > 65748-ba313536.css
+// ========================================
+
+// 左側導航
+.user-index.row {
+  > .menu-side {
+    @include rwd-drawer-panel('sidebar', $bp-sidebar) {
+      .user-menu {
+        width: 100% !important;
+        min-height: 100%;
+      }
+    }
+  }
+
+  @include below($bp-sidebar) {
+    > .right-side {
+      width: 100% !important;
+      margin-left: 0 !important;
+      float: none !important;
+    }
+  }
+}
+
+@include rwd-drawer-controls('sidebar', $bp-sidebar, $brand);
