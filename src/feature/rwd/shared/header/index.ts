@@ -1,6 +1,6 @@
 import { waitElement } from '@/utils';
 
-import headerCss from './header.scss?inline';
+import * as headerCssModule from './header.scss?inline&hot';
 import type { LayoutWidget } from '../../types';
 import { createRwdDrawer } from '../components/menu-open';
 import { LAYOUT_WIDGET } from '../widgets';
@@ -32,6 +32,6 @@ export const headerNavApply = () => {
 
 export const headerNavWidget: LayoutWidget = {
   id: LAYOUT_WIDGET.headerNav,
-  css: headerCss,
+  css: headerCssModule,
   apply: headerNavApply,
 };

@@ -1,4 +1,5 @@
 import type { Feature } from '@/core';
+import type { HotCssModule } from '@/utils/dom/style';
 import type { MaybeArray } from '@/utils/type';
 
 import type { LayoutWidgetId } from './shared/widgets';
@@ -16,8 +17,12 @@ export interface ResponsiveVariant {
    * breakpoint-specific rules - no separate breakpoint mechanism needed.
    * Use the `$css` tagged-template prefix (see other features' `injectStyle`
    * calls) to get it minified at build time.
+   *
+   * Pass a plain string, or the whole `import * as mod from
+   * '...scss?inline&hot'` module namespace for it to hot-swap on save
+   * with zero extra wiring (`injectStyle` handles it generically).
    */
-  css?: string | string[];
+  css?: MaybeArray<string | HotCssModule>;
   /**
    * For fixes CSS can't express (moving nodes, measuring layout, etc).
    * Return a cleanup to undo it when the feature is disabled.

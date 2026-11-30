@@ -1,4 +1,4 @@
-import sidebarCss from './sidebar.scss?inline';
+import * as sidebarCssModule from './sidebar.scss?inline&hot';
 import type { LayoutWidget } from '../../types';
 import { createRwdDrawer } from '../components/menu-open';
 import { LAYOUT_WIDGET } from '../widgets';
@@ -8,6 +8,6 @@ export const dashboardSidebarApply = () =>
 
 export const dashboardSidebarWidget: LayoutWidget = {
   id: LAYOUT_WIDGET.dashboardSidebar,
-  css: sidebarCss,
+  css: sidebarCssModule,
   apply: dashboardSidebarApply,
 };

@@ -1,5 +1,6 @@
 import { LEARNING_PLATFORM_DOMAINS } from './const.ts';
 import pkg from './package.json' with { type: 'json' };
+import { inlineHotCssPlugin } from './tools/plugin/inline-hot-css.ts';
 import {
   minifyCssHtmlPlugin,
   minifyImportedRawCssPlugin,
@@ -25,6 +26,7 @@ export default defineConfig({
   plugins: [
     minifyCssHtmlPlugin(),
     minifyImportedRawCssPlugin(),
+    inlineHotCssPlugin(),
     monkey({
       entry: 'src/main.ts',
       userscript: {

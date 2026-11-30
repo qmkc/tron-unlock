@@ -1,107 +1,81 @@
 @use 'index' as *;
 @use 'tokens' as *;
 
-// .teaching-class-header {
-//   display: grid;
-//   justify-content: space-between;
-//   grid-template-areas: 'a b' 'c c';
-//   grid-template-columns: auto auto;
-//   gap: 0.5rem;
+// .resources-area .menu-area ul.button-group, .rubrics-area .menu-area ul.button-group
+.resources-area .menu-area ul.button-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  height: auto !important;
 
-//   height: auto !important;
+  &::before,
+  &::after {
+    content: unset !important;
+  }
 
-//   .left,
-//   .right {
-//     float: none !important;
-//   }
+  // 相關操作 btns
+  > li.operations {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
 
-//   > .operations {
-//     grid-area: a;
-//   }
+    > div,
+    > a {
+      margin: 0 !important;
+    }
+  }
 
-//   .filter-wrapper {
-//     grid-area: b;
-//     justify-self: end;
-//     left: unset !important;
-//     position: relative !important;
-//   }
+  // 類型篩選
+  > li.filter-wrapper {
+    text-align: center;
+    position: relative;
+    inset: unset !important;
+  }
 
-//   > .search-section {
-//     grid-area: c;
-//     display: flex;
-//     gap: 0.5rem;
-//     width: 90%;
-//     margin: 0 auto !important;
+  // 搜尋
+  > li.right {
+    display: flex;
+    gap: 8px;
 
-//     .search-key {
-//       flex: 1;
-//     }
-//   }
+    > .search-key {
+      flex: 1;
+    }
 
-//   @media (min-width: 768px) {
-//     grid-template-columns: auto auto auto;
-//     grid-template-areas: 'a b c';
-//   }
-// }
+    @include below(1060px) {
+      width: 100% !important;
+    }
+  }
+}
 
-// .user-courses {
-//   .filter-conditions {
-//     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important;
-//   }
+.resources-area .resource-list {
+  .list-header,
+  .resource .click-able {
+    display: flex;
+    padding-right: 5em;
+    position: relative;
 
-//   .course {
-//     .course-content {
-//       > :not(.right) {
-//         display: flow-root;
-//       }
+    // 資源名稱
+    > .column:first-child.large-12 {
+      flex: 1;
+    }
+  }
 
-//       .course-code-row {
-//         width: auto !important;
-//       }
-//     }
+  .resource .operations {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    width: auto;
+    padding: unset;
+  }
 
-//     .item {
-//       display: flex;
-//       align-items: center;
-
-//       .course-cover {
-//         display: flex;
-//         align-items: center;
-//         flex-shrink: 0;
-//         width: 40% !important;
-//         max-width: 140px !important;
-//         max-height: 76px !important;
-//         margin: unset !important;
-
-//         > img {
-//           width: 100% !important;
-//           height: auto !important;
-//           aspect-ratio: 140 / 76;
-//           object-fit: cover;
-//         }
-//       }
-
-//       @include below($bp-sm) {
-//         .course-cover {
-//           width: 15% !important;
-//         }
-//         .course-content {
-//           width: auto !important;
-//         }
-//       }
-//       @include below(550px) {
-//         gap: 20px;
-//         flex-direction: column;
-
-//         .course-cover {
-//           width: 100% !important;
-//         }
-
-//         .course-content {
-//           width: auto !important;
-//           margin: 0 !important;
-//         }
-//       }
-//     }
-//   }
-// }
+  // TODO hover 跳出完整訊息 (包含被省略的內容) ?
+  .column {
+    overflow: hidden;
+    word-wrap: normal;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}

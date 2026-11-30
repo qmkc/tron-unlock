@@ -56,4 +56,37 @@ export const createGlobalMiscPlugins = <
       };
     },
   });
+  tab.append({
+    id: 'fix-tooltip-remain',
+    onEnable() {
+      // 修復 tooltip 殘留: 觸發元素被 display:none / ng-if 移除時不會觸發 mouseleave 導致 tooltip 殘留
+      const TRIGGER_SELECTOR = '[tipsy], [original-title], .tipsy';
+
+      const tips = doc.getElementsByClassName('tipsy');
+
+      const mouseoverHandler = skipHookFunc((e: MouseEvent) => {
+        if (tips.length === 0) return;
+
+        const target = e.target as Element | null;
+        if (
+          typeof target?.closest === 'function' &&
+          target.closest(TRIGGER_SELECTOR)
+        ) {
+          return;
+        }
+
+        for (const el of Array.from(tips)) {
+          if (el.parentElement === doc.body) el.remove();
+        }
+      });
+
+      mouseoverHandler(new MouseEvent('mouseover', { bubbles: true }));
+
+      const options: AddEventListenerOptions = { capture: true, passive: true };
+      doc.addEventListener('mouseover', mouseoverHandler, options);
+      return () => {
+        doc.removeEventListener('mouseover', mouseoverHandler, options);
+      };
+    },
+  });
 };

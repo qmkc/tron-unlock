@@ -1,5 +1,6 @@
 import manifest from './manifest.config.ts';
 import pkg from './package.json' with { type: 'json' };
+import { inlineHotCssPlugin } from './tools/plugin/inline-hot-css.ts';
 import {
   minifyCssHtmlPlugin,
   minifyImportedRawCssPlugin,
@@ -18,6 +19,7 @@ export default defineConfig({
   plugins: [
     minifyCssHtmlPlugin(),
     minifyImportedRawCssPlugin(),
+    inlineHotCssPlugin(),
     crx({ manifest }),
     zip({
       outDir: 'release',

@@ -1,5 +1,6 @@
 import manifest from './manifest.firefox.config.ts';
 import pkg from './package.json' with { type: 'json' };
+import { inlineHotCssPlugin } from './tools/plugin/inline-hot-css.ts';
 import {
   minifyCssHtmlPlugin,
   minifyImportedRawCssPlugin,
@@ -15,6 +16,7 @@ export default defineConfig({
   plugins: [
     minifyCssHtmlPlugin(),
     minifyImportedRawCssPlugin(),
+    inlineHotCssPlugin(),
     crx({ manifest, browser: 'firefox' }),
     zip({
       inDir: 'dist-firefox',

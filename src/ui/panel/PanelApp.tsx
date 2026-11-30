@@ -16,7 +16,7 @@ import {
   type PanelPosition,
   saveBubblePosition,
 } from './persistence';
-import style from './style.scss?inline';
+import * as styleModule from './style.scss?inline&hot';
 
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 
@@ -36,7 +36,10 @@ export const PanelApp = ({
   container,
 }: PanelAppProps) => {
   useEffect(() => {
-    const { remove } = injectStyle(style, { target: container });
+    const { remove } = injectStyle(styleModule, {
+      target: container,
+      id: 'mk-panel-style',
+    });
 
     return remove;
   }, []);

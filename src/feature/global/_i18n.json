@@ -37,6 +37,10 @@
           "init-hide-scrollbar": {
             "name": "載入時隱藏捲軸",
             "description": "頁面載入完成前先隱藏捲軸，避免版面閃動。"
+          },
+          "fix-tooltip-remain": {
+            "name": "修正提示訊息殘留",
+            "description": "避免頁面上的提示訊息在關閉後仍殘留在畫面上。"
           }
         }
       }
