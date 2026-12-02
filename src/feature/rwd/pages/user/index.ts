@@ -29,10 +29,10 @@ export const userPageRules: ResponsivePageRule[] = [
     LAYOUT,
   ),
   simpleRoute(
-    'user-resources-files', // 3
+    'user-resources-files', // 3 檔案 [/user/resources/files]
     /^\/user\/resources\/files$/,
     { css: userResourcesFilesCssModule },
-    LAYOUT,
+    [...LAYOUT, LAYOUT_WIDGET.popupArea],
   ),
   simpleRoute(
     'user-settings', // 4
@@ -50,7 +50,7 @@ export const userPageRules: ResponsivePageRule[] = [
     'user-resource-groups', // 6
     /^\/user\/resource-groups$/, // TODO: 我的小組 [/user/resource-groups]
     { css: userResourceGroupsCssModule },
-    LAYOUT,
+    [...LAYOUT, LAYOUT_WIDGET.popupArea],
   ),
   simpleRoute(
     'user-resources-video-quizzes', // 8
@@ -62,7 +62,7 @@ export const userPageRules: ResponsivePageRule[] = [
     'user-resources-subject-libs', // 9
     /^\/user\/resources\/subject-libs$/, // TODO: 個人題庫 [/user/resources/subject-libs]
     { css: userResourcesSubjectLibsCssModule },
-    LAYOUT,
+    [...LAYOUT, LAYOUT_WIDGET.popupArea],
   ),
   simpleRoute(
     'user-resources-shared', // 10

@@ -47,3 +47,13 @@ body {
   visibility: visible;
   padding-right: 14px;
 }
+
+// TODO to feature
+.tipsy {
+  width: 0; // 他有 width, 在邊緣時可能會超出螢幕(overflow)
+
+  // styles-lms... .css 設定 .tipsy-se .tipsy-arrow left: auto, 但該值錯誤，箭頭位置超出 tooltip
+  &.tipsy-se .tipsy-arrow {
+    left: 3px !important;
+  }
+}

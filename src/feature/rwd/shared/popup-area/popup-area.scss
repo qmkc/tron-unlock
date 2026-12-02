@@ -1,0 +1,106 @@
+@use 'index' as *;
+
+.popup-area {
+  display: flex !important;
+  align-items: center;
+
+  .popup-content {
+    display: flex;
+    flex-direction: column;
+    width: 80% !important;
+    margin: auto !important;
+    max-width: 1280px;
+    max-height: calc(100dvh - 2rem);
+
+    .main-area {
+      flex: auto;
+      min-height: 0 !important;
+      overflow-y: auto;
+
+      input {
+        width: 90% !important;
+
+        margin: 0 !important;
+      }
+    }
+  }
+
+  .item {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    row-gap: 0.25rem;
+
+    align-items: last baseline;
+    @supports not (align-items: last baseline) {
+      align-items: baseline;
+    }
+
+    .label {
+      grid-column: 1;
+      float: none;
+      width: auto;
+      min-width: 0;
+      text-align: right;
+      overflow-wrap: anywhere;
+
+      label {
+        display: inline;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      label.required {
+        &::after {
+          display: none;
+        }
+
+        &::before {
+          content: '*';
+          margin-right: 0.125rem;
+          color: var(--state-error-color, #f85353);
+        }
+      }
+    }
+
+    .input {
+      grid-column: 2;
+    }
+
+    .error {
+      grid-column: 2;
+      margin: 0 !important;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  $sizes: 400, 480, 600, 640, 800, 900, 1200, 1080;
+  @each $size in $sizes {
+    &.popup-#{$size} .popup-content {
+      max-width: #{$size}px;
+    }
+  }
+
+  .input,
+  .input > input {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  @include below(480px) {
+    .section .item {
+      grid-template-columns: minmax(0, 1fr);
+
+      .label,
+      .input,
+      .error {
+        grid-column: 1;
+      }
+
+      .label {
+        text-align: left;
+      }
+    }
+  }
+}

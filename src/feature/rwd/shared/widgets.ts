@@ -6,6 +6,7 @@
 export const LAYOUT_WIDGET = {
   headerNav: 'header-nav',
   dashboardSidebar: 'dashboard-sidebar',
+  popupArea: 'popup-area',
 } as const;
 
 export type LayoutWidgetId = (typeof LAYOUT_WIDGET)[keyof typeof LAYOUT_WIDGET];
