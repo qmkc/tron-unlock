@@ -54,12 +54,8 @@ export const setupDisableDevToolDetector = (
 
       const src = bound.Function.prototype.toString.call(fn);
 
-      // for fast check, we can just check some specific characters in the stringified function
-      // or `const modified = !src.includes('[native code]');` ?
       const modified =
-        src.charAt(0) !== 'f' ||
-        src.charAt(9) !== 'o' ||
-        src.indexOf('[native code]') === -1;
+        !src.startsWith('function') || !src.includes('[native code]');
 
       toStringModifiedCache.set(obj, modified);
 
@@ -190,32 +186,50 @@ export const setupDisableDevToolDetector = (
     },
   );
 
-  //#region Function constructor hook to bypass function toString tampering
+  //#region Function constructor hook to strip injected `debugger` statements
+  // from dynamically-constructed functions.
+
+  type ConstructorLike = (this: unknown, ...args: string[]) => Function;
+
+  const stripDebuggerConstructor = function (
+    this: unknown,
+    originalConstructor: ConstructorLike,
+    ...args: string[]
+  ): Function {
+    const lastArg = args.at(-1);
+    if (typeof lastArg !== 'string') {
+      return bound.Reflect.apply(originalConstructor, this, args);
+    }
+
+    const code = lastArg;
+    if (code.replace(/\s|;/g, '').includes('debugger')) {
+      return bound.Reflect.apply(originalConstructor, this, [
+        ...args.slice(0, -1),
+        code.replace(/debugger;?/g, '/* bypassed */'),
+      ]);
+    }
+
+    return bound.Reflect.apply(originalConstructor, this, args);
+  };
 
   const functionConstructorHookController = hookManager.register(
-    Function.prototype as unknown as {
-      constructor: (this: Function, ...args: string[]) => Function;
-    },
+    Function.prototype as unknown as { constructor: ConstructorLike },
     'constructor',
-    function (originalConstructor, ...args) {
-      const lastArg = args.at(-1);
-
-      if (typeof lastArg !== 'string') {
-        return bound.Reflect.apply(originalConstructor, this, args);
-      }
-
-      const code = lastArg;
-
-      if (code.replace(/\s|;/g, '').includes('debugger')) {
-        return bound.Reflect.apply(originalConstructor, this, [
-          ...args.slice(0, -1),
-          code.replace(/debugger;?/g, '/* bypassed */'),
-        ]);
-      }
-
-      return bound.Reflect.apply(originalConstructor, this, args);
-    },
+    stripDebuggerConstructor,
   );
+
+  const originalGlobalFunction = win.Function;
+  win.Function = Function.prototype.constructor as typeof Function;
+
+  const functionConstructorController: HookController = {
+    enable: () => functionConstructorHookController.enable(),
+    disable: () => functionConstructorHookController.disable(),
+    isActive: () => functionConstructorHookController.isActive(),
+    remove: () => {
+      functionConstructorHookController.remove();
+      win.Function = originalGlobalFunction;
+    },
+  };
 
   //#region Timing manipulation hooks
 
@@ -256,7 +270,7 @@ export const setupDisableDevToolDetector = (
     logHookController,
     tableHookController,
     clearHookController,
-    functionConstructorHookController,
+    functionConstructorController,
     performanceNowController,
     dateNowController,
   ] satisfies HookController[];

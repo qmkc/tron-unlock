@@ -99,6 +99,7 @@ export class FunctionHookManager {
 
     if (isFirstHook) {
       const reflectApply = bound.Reflect.apply;
+      const reflectConstruct = bound.Reflect.construct;
       const proxy = new original.Proxy(originalFn, {
         apply(_target, thisArg, args) {
           const activeHooks = propHooks!.active;
@@ -125,8 +126,34 @@ export class FunctionHookManager {
 
           return runner(...args);
         },
-        construct(target, args, newTarget) {
-          return bound.Reflect.construct(target, args, newTarget);
+        construct(_target, args, newTarget) {
+          const activeHooks = propHooks!.active;
+          if (activeHooks.length === 0) {
+            return reflectConstruct(originalFn, args, newTarget) as object;
+          }
+
+          let index = 0;
+          const runner = function (
+            this: unknown,
+            ...currentArgs: unknown[]
+          ): object {
+            if (index >= activeHooks.length) {
+              return reflectConstruct(
+                originalFn,
+                currentArgs,
+                newTarget,
+              ) as object;
+            }
+
+            const currentHook = activeHooks[index++];
+            return currentHook.interceptor.call(
+              undefined,
+              runner,
+              ...currentArgs,
+            ) as object;
+          };
+
+          return runner(...args);
         },
         get(target, key, receiver) {
           if (key === 'toString') {
@@ -152,7 +179,9 @@ export class FunctionHookManager {
             enumerable: true,
           });
         } catch {
-          targetObj[propName] = proxy;
+          try {
+            targetObj[propName] = proxy;
+          } catch {}
         }
       } else targetObj[propName] = proxy;
     }

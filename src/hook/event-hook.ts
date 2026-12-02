@@ -128,6 +128,16 @@ export const initializeEventHooks = (): boolean => {
         return original.call(target, type, listener, options);
       }
 
+      const capture = getCaptureFlag(options);
+      const perTarget = getTargetListenerMap(target);
+      const perListener = perTarget.get(listener) ?? new Map();
+      const perType = perListener.get(type) ?? new Map();
+
+      const existingWrapped = perType.get(capture);
+      if (existingWrapped) {
+        return original.call(target, type, existingWrapped, options);
+      }
+
       const wrapped: EventListener = (event) => {
         const currentHooks = getActiveEventHooks(type);
         if (currentHooks.length === 0) {
@@ -153,11 +163,6 @@ export const initializeEventHooks = (): boolean => {
           listenerCallable.call(target, event);
         }
       };
-
-      const capture = getCaptureFlag(options);
-      const perTarget = getTargetListenerMap(target);
-      const perListener = perTarget.get(listener) ?? new Map();
-      const perType = perListener.get(type) ?? new Map();
 
       perType.set(capture, wrapped);
       perListener.set(type, perType);
