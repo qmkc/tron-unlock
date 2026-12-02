@@ -1,0 +1,8 @@
+@use 'index' as *;
+@use 'tokens' as *;
+
+#file-select .popup-content,
+.file-select .popup-content {
+  width: 90% !important;
+  max-width: 900px;
+}

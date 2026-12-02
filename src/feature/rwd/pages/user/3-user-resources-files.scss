@@ -79,3 +79,26 @@
     text-overflow: ellipsis;
   }
 }
+
+.popup-area.popup-900 .popup-content {
+  width: 90% !important;
+  max-width: 900px;
+}
+
+.popup-area.popup-480 .popup-content {
+  width: 90% !important;
+  max-width: 480px;
+
+  // .main-area input {
+  //   display: block;
+  // }
+}
+
+.popup-area {
+  display: flex !important;
+  align-items: center;
+
+  .popup-content {
+    margin: 0 auto !important;
+  }
+}

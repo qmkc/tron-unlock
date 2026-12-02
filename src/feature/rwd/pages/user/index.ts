@@ -30,7 +30,7 @@ export const userPageRules: ResponsivePageRule[] = [
   ),
   simpleRoute(
     'user-resources-files', // 3
-    /^\/user\/resources\/files$/, // TODO: 我的資源 [/user/resources/files]
+    /^\/user\/resources\/files$/,
     { css: userResourcesFilesCssModule },
     LAYOUT,
   ),
