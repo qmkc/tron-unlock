@@ -103,11 +103,11 @@ export const initializeEventHooks = (): boolean => {
         return original.call(target, type, listener, options);
       }
 
-      const activeHooks = getActiveEventHooks(type);
-      if (activeHooks.length === 0) {
+      if (!eventHookRegistry.has(type)) {
         return original.call(target, type, listener, options);
       }
 
+      const activeHooks = getActiveEventHooks(type);
       const preHookContext: EventHookPreHookContext = {
         type,
         target,
@@ -189,11 +189,11 @@ export const initializeEventHooks = (): boolean => {
       }
 
       const capture = getCaptureFlag(options);
-      const wrapped = wrappedListenerMap
-        .get(target)
-        ?.get(listener)
-        ?.get(type)
-        ?.get(capture);
+      const perType = wrappedListenerMap.get(target)?.get(listener)?.get(type);
+      const wrapped = perType?.get(capture);
+
+      if (wrapped) perType!.delete(capture);
+
       return original.call(target, type, wrapped ?? listener, options);
     },
   );

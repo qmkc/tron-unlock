@@ -1,6 +1,6 @@
 import { setHiddenProperty } from '@/utils/base';
 
-const SKIP_HOOK_SYMBOL = Symbol.for('feature-plugin.skip-hook');
+const SKIP_HOOK_SYMBOL = Symbol('feature-plugin.skip-hook');
 
 export type HookSkippableFunction<
   Args extends unknown[] = unknown[],
