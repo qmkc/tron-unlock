@@ -4,6 +4,9 @@ $PAD_X: 16px;
 $TOOLTIP_OFFSET: 35%;
 $FAST: 0.15s ease;
 
+$SHELL_HEIGHT: min(60vh, 35rem);
+$SHELL_MARGIN: 12px;
+
 // Shared input look (uses background-color so the shorthand won't wipe the select arrow)
 @mixin control($bg: var(--mk-bg), $radius: 6px) {
   border: 1px solid var(--mk-border);
@@ -149,8 +152,7 @@ $FAST: 0.15s ease;
   left: 0;
   right: auto;
   width: 400px;
-  height: 60vh;
-  max-height: 35rem;
+  height: $SHELL_HEIGHT;
 
   display: flex;
   flex-direction: column;
@@ -166,12 +168,21 @@ $FAST: 0.15s ease;
   font-size: 14.5px;
   line-height: 1.5;
 
-  transform: translateY(-50%) translateX(-100%);
+  transform: translateX(-100%);
   transition: transform 0.2s ease;
+
+  &[data-mode='inline'] {
+    top: clamp(
+      #{$SHELL_MARGIN},
+      calc(var(--mk-anchor-y, 50vh) - #{$SHELL_HEIGHT} / 2),
+      calc(100vh - #{$SHELL_HEIGHT} - #{$SHELL_MARGIN})
+    );
+    max-width: calc(100vw - #{$EXPAND_WIDTH + $PANEL_GAP + $SHELL_MARGIN});
+  }
 
   &.is-open {
     left: $EXPAND_WIDTH + $PANEL_GAP !important;
-    transform: translateY(-50%) !important;
+    transform: translateX(0) !important;
     box-shadow: var(--mk-shadow);
 
     &[data-side='right'] {
@@ -183,7 +194,7 @@ $FAST: 0.15s ease;
   &[data-side='right'] {
     right: 0;
     left: auto !important;
-    transform: translateY(-50%) translateX(100%);
+    transform: translateX(100%);
   }
 
   &.edge-dragging {

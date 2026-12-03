@@ -165,7 +165,7 @@ export const PanelApp = ({
   const shellStyle =
     mode === 'inline'
       ? {
-          top: `${position.y + HANDLE_HEIGHT / 2}px`,
+          '--mk-anchor-y': `${position.y + HANDLE_HEIGHT / 2}px`,
           left: dockedLeft ? undefined : 'auto',
           right: dockedLeft ? 'auto' : undefined,
         }
