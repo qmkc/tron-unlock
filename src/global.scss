@@ -56,4 +56,8 @@ body {
   &.tipsy-se .tipsy-arrow {
     left: 3px !important;
   }
+
+  .tipsy-inner {
+    width: max-content;
+  }
 }

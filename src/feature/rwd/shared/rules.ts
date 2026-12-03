@@ -1,9 +1,6 @@
-import type { Feature } from '@/core';
-
 import { headerNavWidget } from './header';
 import { popupAreaWidget } from './popup-area';
 import { dashboardSidebarWidget } from './sidebar';
-import type { LayoutWidgetId } from './widgets';
 import { simpleRoute } from '../engine';
 import type { LayoutWidget, ResponsivePageRule } from '../types';
 
@@ -18,9 +15,11 @@ const layoutWidgets: LayoutWidget[] = [
   dashboardSidebarWidget,
 ];
 
-export const createLayoutRules = (
-  routeFor: (widgetId: LayoutWidgetId) => Feature['test'],
-): ResponsivePageRule[] =>
-  layoutWidgets.map(({ id, ...variant }) =>
-    simpleRoute(id, routeFor(id), variant),
-  );
+/**
+ * No route test - these widgets aren't tied to the handful of pages that
+ * have their own CSS fixes under pages/, they run on every page of the
+ * site and self-gate via `whenPresent` (does this page actually have the
+ * anchor element?).
+ */
+export const createLayoutRules = (): ResponsivePageRule[] =>
+  layoutWidgets.map(({ id, ...variant }) => simpleRoute(id, true, variant));

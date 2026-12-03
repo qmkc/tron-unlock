@@ -7,13 +7,13 @@ import type {
 
 import rwdI18n from './_i18n.json';
 import { createResponsiveFeature } from './engine';
-import { routesUsingLayout, rules } from './pages';
+import { rules } from './pages';
 import { createLayoutRules } from './shared/rules';
 
 export type RwdI18nType = typeof rwdI18n;
 export type RwdGroupI18nType = RwdI18nType['zh_TW']['groups'];
 
-const layoutRules = createLayoutRules(routesUsingLayout);
+const layoutRules = createLayoutRules();
 
 const createRwdLayoutPlugins = <
   TI18n extends CategoryTranslationRegistry = CategoryTranslationRegistry,

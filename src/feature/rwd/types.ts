@@ -42,11 +42,4 @@ export interface ResponsivePageRule {
   route: Feature['test'];
   /** Candidate implementations for different school/version markup. */
   variants: ResponsiveVariant[];
-  /**
-   * Ids (from shared/widgets's `LAYOUT_WIDGET`) of shared layout widgets
-   * this page includes. A widget derives its own route from "which pages
-   * declared it" (see pages/index.ts's `routesUsingLayout`) instead of
-   * each widget hand-maintaining a duplicate of the same page list.
-   */
-  layout?: LayoutWidgetId[];
 }
