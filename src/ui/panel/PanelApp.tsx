@@ -115,6 +115,10 @@ export const PanelApp = ({
     setHandlePosition(pos);
   }, []);
 
+  const handleReposition = useCallback((pos: PanelPosition) => {
+    setHandlePosition(pos);
+  }, []);
+
   const handlePositionSettled = useCallback((pos: PanelPosition) => {
     void saveBubblePosition(pos);
   }, []);
@@ -263,6 +267,7 @@ export const PanelApp = ({
           onClick={toggleOpen}
           onDraggingChange={setDragging}
           onMove={handleMove}
+          onReposition={handleReposition}
           onPositionSettled={handlePositionSettled}
         />
       )}

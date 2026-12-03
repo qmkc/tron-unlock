@@ -24,12 +24,15 @@ const clampYFor = (y: number, viewportHeight: number) =>
 
 const clampY = (y: number) => clampYFor(y, win.innerHeight);
 
+const clampBallY = (y: number) =>
+  clamp(y, EDGE_MARGIN, win.innerHeight - DRAG_BALL_SIZE - EDGE_MARGIN);
+
 export const isDockedLeft = (position: PanelPosition) =>
   position.x + HANDLE_WIDTH / 2 < win.innerWidth / 2;
 
 const ballTopLeft = (clientX: number, clientY: number) => ({
   x: clientX - DRAG_BALL_SIZE / 2,
-  y: clampY(clientY - DRAG_BALL_SIZE / 2),
+  y: clampBallY(clientY - DRAG_BALL_SIZE / 2),
 });
 
 export interface ViewportSize {
@@ -79,6 +82,8 @@ interface DragState {
 export interface EdgeHandleProps {
   position: PanelPosition;
   onMove(position: PanelPosition): void;
+  /** Viewport resize re-derived the position - unlike onMove, this must not imply the panel should close. */
+  onReposition(position: PanelPosition): void;
   /** Fired once a drag/resize settles on a final position - the right time to persist it. */
   onPositionSettled(position: PanelPosition): void;
   onClick(): void;
@@ -88,6 +93,7 @@ export interface EdgeHandleProps {
 export const EdgeHandle = ({
   position,
   onMove,
+  onReposition,
   onPositionSettled,
   onClick,
   onDraggingChange,
@@ -200,7 +206,7 @@ export const EdgeHandle = ({
 
       viewportRef.current = { width: win.innerWidth, height: win.innerHeight };
       const next = fromRelativePosition(relative, viewportRef.current);
-      onMove(next);
+      onReposition(next);
 
       // Resize fires continuously while dragging a window edge - persist
       // only once it settles instead of writing to storage on every tick.
@@ -213,7 +219,7 @@ export const EdgeHandle = ({
       win.removeEventListener('resize', onResize);
       win.clearTimeout(settleTimer);
     };
-  }, [onMove, onPositionSettled]);
+  }, [onReposition, onPositionSettled]);
 
   const dockedLeft = isDockedLeft(position);
 
