@@ -21,9 +21,6 @@ export const createGlobalMiscPlugins = <
     id: 'hidden-footer',
     onEnable() {
       const style = injectStyle(`$css
-        .main-content {
-          padding-bottom: 0 !important;
-        }
         [data-category=tronclass-footer] {
           display: none !important;
         }

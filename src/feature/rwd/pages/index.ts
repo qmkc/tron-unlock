@@ -1,3 +1,4 @@
+import { coursePageRules } from './course';
 import { userPageRules } from './user';
 import type { ResponsivePageRule } from '../types';
 
@@ -7,4 +8,7 @@ import type { ResponsivePageRule } from '../types';
  * instead of piling everything into one growing file. Add a new page by
  * creating a folder here and listing its rule below.
  */
-export const rules: ResponsivePageRule[] = [...userPageRules];
+export const rules: ResponsivePageRule[] = [
+  ...coursePageRules,
+  ...userPageRules,
+];

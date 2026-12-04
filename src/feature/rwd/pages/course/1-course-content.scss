@@ -1,0 +1,24 @@
+.course-student-completeness {
+  .study-completeness {
+    width: 100% !important;
+    max-width: 1080px !important;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .study-completeness-bar {
+      width: 100% !important;
+      max-width: 490px !important;
+    }
+
+    .description {
+      flex: 1;
+      width: auto;
+    }
+
+    > div {
+      float: none !important;
+    }
+  }
+}

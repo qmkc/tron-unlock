@@ -1,3 +1,5 @@
+@forward 'styles/scrollbar';
+
 @mixin below($bp) {
   @media (max-width: $bp) {
     @content;
