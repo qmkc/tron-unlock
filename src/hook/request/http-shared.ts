@@ -34,6 +34,9 @@ export class HTTPRequestHookManager {
   async handleRequest(info: HTTPRequestInfo, body?: any) {
     let currentInfo = { ...info };
     let currentBody = body;
+    // First hook to produce one wins - once set, later hooks still run
+    // `onRequest` (harmless) but are no longer asked for a mock of their own.
+    let mockResponse: Response | null = null;
 
     for (const hook of this.#hooks) {
       if (await this.#shouldTrigger(hook, currentInfo)) {
@@ -43,6 +46,16 @@ export class HTTPRequestHookManager {
             if (result.request) currentInfo = result.request;
             if (result.body !== undefined) currentBody = result.body;
           }
+
+          if (!mockResponse && hook.mockResponse) {
+            const mocked = await hook.mockResponse(currentInfo, currentBody);
+            if (mocked !== undefined) {
+              mockResponse =
+                typeof mocked === 'string'
+                  ? new Response(mocked, { status: 200 })
+                  : mocked;
+            }
+          }
         } catch (error) {
           await hook.onError?.(
             currentInfo,
@@ -51,7 +64,7 @@ export class HTTPRequestHookManager {
         }
       }
     }
-    return { request: currentInfo, body: currentBody };
+    return { request: currentInfo, body: currentBody, mockResponse };
   }
 
   async handleResponse(info: HTTPRequestInfo, response: Response) {
@@ -133,6 +146,17 @@ export interface HTTPRequestHook {
     request: HTTPRequestInfo,
     body?: any,
   ): MaybePromise<{ request?: HTTPRequestInfo; body?: any } | void>;
+
+  /**
+   * Checked right after `onRequest`. Returning anything other than
+   * `undefined` skips the real network call entirely - no `fetch`/
+   * `XHR.send` ever goes out - and synthesizes this as the response
+   * instead. A bare `string` becomes a 200 response with that body.
+   */
+  mockResponse?(
+    request: HTTPRequestInfo,
+    body?: any,
+  ): MaybePromise<Response | string | void>;
 
   onResponse?(
     request: HTTPRequestInfo,

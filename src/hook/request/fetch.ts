@@ -62,8 +62,15 @@ export const initializeFetchHook = () => {
       }
     }
 
-    const { request: nextInfo, body: nextBody } =
-      await httpRequestHookManager.handleRequest(requestInfo, body);
+    const {
+      request: nextInfo,
+      body: nextBody,
+      mockResponse,
+    } = await httpRequestHookManager.handleRequest(requestInfo, body);
+
+    if (mockResponse) {
+      return httpRequestHookManager.handleResponse(nextInfo, mockResponse);
+    }
 
     const shouldRebuildRequest =
       nextInfo.method !== requestInfo.method ||

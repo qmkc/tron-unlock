@@ -1,6 +1,8 @@
 import { GITHUB_REPO_URL, VERSION } from './constants';
 import { createPageBridge } from './core/runtime';
 import { initializeFeatures, manager, registry } from './feature';
+import { mountAngularDevtool } from './feature/global/angular-devtool';
+import { initializeFetchHook, initializeXHRHook } from './hook';
 import { createPersistingLocalClient } from './ui/panel/client';
 import { mountInlinePanel } from './ui/panel/mount';
 
@@ -29,12 +31,16 @@ const printArtLog = () => {
 };
 
 (async () => {
+  initializeFetchHook();
+  initializeXHRHook();
+
   initializeFeatures();
   await manager.setupWatcher();
 
   const panelClient = await createPersistingLocalClient(manager, registry);
 
   const panel = await mountInlinePanel(panelClient);
+  mountAngularDevtool();
 
   const bridge = createPageBridge();
   bridge.registerHandler('get-snapshot', () => panelClient.getSnapshot());

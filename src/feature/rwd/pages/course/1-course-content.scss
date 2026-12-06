@@ -1,24 +1,94 @@
+@use 'index' as *;
+
+.course-header-container
+  .course-header-content
+  .teacher-info-header
+  .course-menu-container {
+  width: 100%;
+  max-width: 830px;
+  float: none;
+  gap: 20px;
+  justify-content: space-between;
+  padding: 0 16px;
+
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  @include scrollbar();
+
+  i.course-menu-icon {
+    margin: 0 !important;
+  }
+
+  > span {
+    display: contents;
+  }
+
+  .course-menu-item {
+    flex: 0 0 auto;
+  }
+}
+
 .course-student-completeness {
   .study-completeness {
-    width: 100% !important;
-    max-width: 1080px !important;
-
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'bar  bar'
+      'desc btn';
     align-items: center;
-    justify-content: space-between;
+    gap: 8px 16px;
+  }
 
-    .study-completeness-bar {
-      width: 100% !important;
-      max-width: 490px !important;
+  .study-completeness-bar {
+    grid-area: bar;
+  }
+
+  .study-completeness {
+    width: 100%;
+    max-width: 1080px;
+  }
+
+  .description {
+    grid-area: desc;
+    display: flex;
+    align-items: baseline;
+    min-width: 0;
+    white-space: nowrap;
+
+    > [ng-bind='courseStudy.completeness'] {
+      margin-inline-start: 0.25em;
     }
 
-    .description {
-      flex: 1;
-      width: auto;
+    .activity-title {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-inline-start: 0.25em;
+    }
+  }
+
+  .study.right {
+    grid-area: btn;
+    float: none;
+    justify-self: end;
+  }
+
+  @media (max-width: 480px) {
+    .study-completeness {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'bar'
+        'desc'
+        'btn';
     }
 
-    > div {
-      float: none !important;
+    .study.right {
+      justify-self: stretch;
+
+      .button {
+        width: 100%;
+      }
     }
   }
 }
