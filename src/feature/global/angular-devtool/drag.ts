@@ -12,7 +12,7 @@ import {
   type ViewportSize,
 } from './persistence';
 
-import type { JSX } from 'preact';
+import type { CSSProperties } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 
 const DRAG_THRESHOLD = 5;
@@ -27,7 +27,7 @@ interface DragState {
   moved: number;
 }
 
-export type DraggableStyle = JSX.CSSProperties;
+export type DraggableStyle = CSSProperties;
 
 export interface UseDraggableResult {
   /** `undefined` until a position is loaded/dragged - lets the element's own CSS (e.g. `right`/`bottom`) provide the first-ever default. */

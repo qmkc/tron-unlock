@@ -32,15 +32,17 @@ const safeMinifyCss = (content: string): string => {
 export const minifyCssHtmlPlugin = (): Plugin => ({
   name: 'vite-plugin-minify-html-css-template',
   enforce: 'pre',
-  transform(code: string, id: string) {
+  async transform(code: string, id: string) {
     if (!/\.(ts|tsx|js|jsx)$/.test(id)) return null;
 
-    const newCode = code.replace(
-      /`(?:\$?(html|css))?((?:\\`|[^`])*)`/g,
-      (match, type, content) => {
+    const matches = [...code.matchAll(/`(?:\$?(html|css))?((?:\\`|[^`])*)`/g)];
+    if (matches.length === 0) return null;
+
+    const replacements = await Promise.all(
+      matches.map(async ([match, type, content]) => {
         try {
           if (type === 'html') {
-            const minified = htmlMinify(content, {
+            const minified = await htmlMinify(content, {
               collapseWhitespace: true,
               removeComments: true,
               caseSensitive: true,
@@ -73,8 +75,16 @@ export const minifyCssHtmlPlugin = (): Plugin => ({
           return match;
         }
         return match;
-      },
+      }),
     );
+
+    let newCode = '';
+    let lastIndex = 0;
+    matches.forEach((match, i) => {
+      newCode += code.slice(lastIndex, match.index) + replacements[i];
+      lastIndex = match.index + match[0].length;
+    });
+    newCode += code.slice(lastIndex);
 
     return newCode;
   },
