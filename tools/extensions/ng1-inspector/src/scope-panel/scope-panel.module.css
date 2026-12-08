@@ -1,0 +1,72 @@
+.root {
+  display: flex;
+  height: 100%;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.sidebar {
+  width: 240px;
+  flex: none;
+  border-right: 1px solid var(--border);
+  padding: 8px;
+  overflow-y: auto;
+}
+
+.sidebarToolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 12px;
+  overflow-y: auto;
+}
+
+.mainToolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.filterInput {
+  flex: 1 1 auto;
+  min-width: 80px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.filterInput:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.spin {
+  display: inline-block;
+  animation: ng1ScopePanelSpin 800ms linear infinite;
+}
+
+@keyframes ng1ScopePanelSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.placeholder {
+  color: var(--text-dim);
+  padding-top: 8px;
+}

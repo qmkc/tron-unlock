@@ -1,0 +1,188 @@
+{
+  "appName": {
+    "message": "AngularJS Scope Inspector",
+    "description": "Extension name shown in chrome://extensions and the toolbar."
+  },
+  "appDescription": {
+    "message": "Inspect AngularJS (1.x) $scope hierarchies from Chrome DevTools — an Elements-panel sidebar for the selected element, plus a full scope-tree panel with eval and element lookup.",
+    "description": "Extension description shown in chrome://extensions."
+  },
+  "sidebarTitle": {
+    "message": "AngularJS Scope",
+    "description": "Title of the Elements-panel sidebar pane."
+  },
+  "panelTitle": {
+    "message": "AngularJS",
+    "description": "Title of the top-level DevTools panel."
+  },
+  "btnRefresh": {
+    "message": "Refresh",
+    "description": "Button: manually re-fetch scope data."
+  },
+  "btnRun": {
+    "message": "Run",
+    "description": "Button: execute the Eval bar's expression."
+  },
+  "btnCopy": {
+    "message": "Copy",
+    "description": "Button: copy a scope's properties as JSON."
+  },
+  "btnInspectInElements": {
+    "message": "Inspect in Elements",
+    "description": "Button: select this scope's element in the Elements panel."
+  },
+  "labelAutoRefresh": {
+    "message": "Auto-refresh",
+    "description": "Checkbox label (sidebar, full text)."
+  },
+  "labelAuto": {
+    "message": "Auto",
+    "description": "Checkbox label (scope-tree panel toolbar, short form)."
+  },
+  "placeholderFilterKeys": {
+    "message": "Filter keys…",
+    "description": "Placeholder for the property-name filter input."
+  },
+  "titleDismiss": {
+    "message": "Dismiss",
+    "description": "Tooltip for the error banner's dismiss button."
+  },
+  "badgeIsolate": {
+    "message": "isolate",
+    "description": "Small badge next to an isolate scope's title."
+  },
+  "badgePreviewing": {
+    "message": "previewing",
+    "description": "Small badge shown while the breadcrumb is previewing a non-live scope."
+  },
+  "emptyNoScopeData": {
+    "message": "No scope data for this element yet.",
+    "description": "Empty state in the sidebar when the selected element has no scope."
+  },
+  "emptyNoScopeTree": {
+    "message": "No scope tree loaded.",
+    "description": "Empty state in the scope-tree panel before data has loaded."
+  },
+  "titleInspectInElements": {
+    "message": "Select this scope's element in the Elements panel",
+    "description": "Tooltip for the Inspect in Elements button."
+  },
+  "titleBreadcrumbItem": {
+    "message": "Click to view this scope · right-click for siblings",
+    "description": "Tooltip for a breadcrumb chain item."
+  },
+  "titleSiblingScopes": {
+    "message": "Sibling scopes",
+    "description": "Tooltip for the breadcrumb's sibling-menu button."
+  },
+  "loadingEllipsis": {
+    "message": "Loading…",
+    "description": "Generic loading placeholder."
+  },
+  "noSiblingScopes": {
+    "message": "No sibling scopes.",
+    "description": "Shown in the sibling menu when a scope has no siblings."
+  },
+  "treeTruncatedWarning": {
+    "message": "Tree is large — showing a partial view.",
+    "description": "Warning banner when the scope tree hit its node-count safety cap."
+  },
+  "placeholderSelectScope": {
+    "message": "Select a scope in the tree on the left.",
+    "description": "Placeholder shown in the scope-tree panel before any node is selected."
+  },
+  "titleCopyFiltered": {
+    "message": "Copy filtered properties as JSON",
+    "description": "Tooltip for the Copy button while a filter is active."
+  },
+  "titleCopy": {
+    "message": "Copy as JSON",
+    "description": "Tooltip for the Copy button with no filter active."
+  },
+  "toastCopied": {
+    "message": "Copied!",
+    "description": "Transient toast after a successful copy."
+  },
+  "noKeysMatch": {
+    "message": "No keys match \"$1\".",
+    "description": "Shown when a property-name filter matches nothing. $1 is the filter text.",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "count"
+      }
+    }
+  },
+  "inspectNotFound": {
+    "message": "Not found.",
+    "description": "Fallback shown when Inspect in Elements can't find a matching element."
+  },
+  "titleClickToEdit": {
+    "message": "Click to edit",
+    "description": "Tooltip for an editable primitive value."
+  },
+  "titleEditRawJson": {
+    "message": "Edit as raw JSON",
+    "description": "Tooltip for the raw-JSON-edit (pencil) button."
+  },
+  "invalidJsonHint": {
+    "message": "Invalid JSON — fix it and press ⌘/Ctrl+Enter, or Esc to cancel.",
+    "description": "Shown under the raw JSON editor when it can't be parsed."
+  },
+  "evalPlaceholderDefault": {
+    "message": "Evaluate an expression on this scope…",
+    "description": "Default Eval-bar placeholder (sidebar has none; scope panel supplies its own)."
+  },
+  "evalPlaceholderForScope": {
+    "message": "Evaluate on scope:$1…",
+    "description": "Eval-bar placeholder naming the currently selected scope id.",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
+  "evalPlaceholderWithHistory": {
+    "message": "$1 (↑/↓ for history)",
+    "description": "Wraps whichever base placeholder with the history-key hint.",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "Evaluate an expression on this scope…"
+      }
+    }
+  },
+  "evalInputTitle": {
+    "message": "↑/↓ for history · Tab/Enter to accept a suggestion",
+    "description": "Tooltip for the Eval bar's input."
+  },
+  "evalPreviewTag": {
+    "message": "preview",
+    "description": "Small tag shown next to an uncommitted live-preview eval result."
+  },
+  "evalUnsafeHint": {
+    "message": "Not auto-previewed (assignments and calls can have side effects) — press Enter/Run to execute.",
+    "description": "Shown instead of a live preview when the typed expression looks like it could mutate something."
+  },
+  "scopeLabel": {
+    "message": "scope:$1",
+    "description": "Label for a scope by id, used in the breadcrumb, tree, and section titles.",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
+  "isolateScopeLabel": {
+    "message": "isolate scope:$1",
+    "description": "Label for an isolate scope by id.",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  }
+}

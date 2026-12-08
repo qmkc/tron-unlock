@@ -1,0 +1,152 @@
+{
+  "appName": {
+    "message": "AngularJS Scope 檢視器"
+  },
+  "appDescription": {
+    "message": "從 Chrome DevTools 檢視 AngularJS（1.x）的 $scope 階層——在 Elements 面板提供選取元素的側邊分頁，並有完整的 scope 樹狀面板，支援運算式求值與反查元素。"
+  },
+  "sidebarTitle": {
+    "message": "AngularJS Scope"
+  },
+  "panelTitle": {
+    "message": "AngularJS"
+  },
+  "btnRefresh": {
+    "message": "重新整理"
+  },
+  "btnRun": {
+    "message": "執行"
+  },
+  "btnCopy": {
+    "message": "複製"
+  },
+  "btnInspectInElements": {
+    "message": "在 Elements 中檢視"
+  },
+  "labelAutoRefresh": {
+    "message": "自動重新整理"
+  },
+  "labelAuto": {
+    "message": "自動"
+  },
+  "placeholderFilterKeys": {
+    "message": "過濾屬性名稱…"
+  },
+  "titleDismiss": {
+    "message": "關閉"
+  },
+  "badgeIsolate": {
+    "message": "isolate"
+  },
+  "badgePreviewing": {
+    "message": "預覽中"
+  },
+  "emptyNoScopeData": {
+    "message": "此元素目前沒有 scope 資料。"
+  },
+  "emptyNoScopeTree": {
+    "message": "尚未載入 scope 樹狀結構。"
+  },
+  "titleInspectInElements": {
+    "message": "在 Elements 面板中選取此 scope 對應的元素"
+  },
+  "titleBreadcrumbItem": {
+    "message": "點擊查看此 scope．右鍵查看同層 scope"
+  },
+  "titleSiblingScopes": {
+    "message": "同層 scope"
+  },
+  "loadingEllipsis": {
+    "message": "載入中…"
+  },
+  "noSiblingScopes": {
+    "message": "沒有同層 scope。"
+  },
+  "treeTruncatedWarning": {
+    "message": "scope 樹狀結構過大，僅顯示部分內容。"
+  },
+  "placeholderSelectScope": {
+    "message": "請在左側樹狀結構中選取一個 scope。"
+  },
+  "titleCopyFiltered": {
+    "message": "以 JSON 複製已過濾的屬性"
+  },
+  "titleCopy": {
+    "message": "以 JSON 複製"
+  },
+  "toastCopied": {
+    "message": "已複製！"
+  },
+  "noKeysMatch": {
+    "message": "沒有符合「$1」的屬性。",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "count"
+      }
+    }
+  },
+  "inspectNotFound": {
+    "message": "找不到對應元素。"
+  },
+  "selectScopeFirstError": {
+    "message": "請先在樹狀結構中選取一個 scope。"
+  },
+  "titleClickToEdit": {
+    "message": "點擊以編輯"
+  },
+  "titleEditRawJson": {
+    "message": "以原始 JSON 編輯"
+  },
+  "invalidJsonHint": {
+    "message": "JSON 格式錯誤——修正後按 ⌘/Ctrl+Enter 送出，或按 Esc 取消。"
+  },
+  "evalPlaceholderDefault": {
+    "message": "對此 scope 執行運算式…"
+  },
+  "evalPlaceholderForScope": {
+    "message": "對 scope:$1 執行運算式…",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
+  "evalPlaceholderWithHistory": {
+    "message": "$1（↑/↓ 瀏覽歷史）",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "對此 scope 執行運算式…"
+      }
+    }
+  },
+  "evalInputTitle": {
+    "message": "↑/↓ 瀏覽歷史．Tab/Enter 套用建議"
+  },
+  "evalPreviewTag": {
+    "message": "預覽"
+  },
+  "evalUnsafeHint": {
+    "message": "不會自動預覽（指派或呼叫可能有副作用）——請按 Enter 或執行按鈕來執行。"
+  },
+  "scopeLabel": {
+    "message": "scope:$1",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
+  "isolateScopeLabel": {
+    "message": "isolate scope:$1",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  }
+}

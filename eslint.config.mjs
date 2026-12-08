@@ -4,9 +4,9 @@ import eslintPluginImport from 'eslint-plugin-import';
 import eslintPluginSimpleImportSort from 'eslint-plugin-simple-import-sort';
 
 export default [
+  { ignores: ['dist', 'node_modules', 'build', 'tools/extensions/**'] },
   {
     files: ['**/*.ts', '**/*.tsx'],
-    ignores: ['dist', 'node_modules', 'build'],
 
     languageOptions: {
       parser: tsParser,

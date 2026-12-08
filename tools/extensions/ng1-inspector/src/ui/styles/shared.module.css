@@ -1,0 +1,414 @@
+.icon {
+  display: inline-block;
+  vertical-align: -1px;
+  flex: none;
+}
+
+.chevron {
+  transition: transform 120ms ease-out;
+  transform: rotate(90deg);
+}
+
+.chevronCollapsed {
+  transform: rotate(0deg);
+}
+
+.btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-dim);
+}
+
+.banner {
+  position: relative;
+  margin: 8px 0;
+  padding: 6px 24px 6px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.bannerError {
+  background: var(--accent-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.bannerDismiss {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.bannerDismiss:hover {
+  opacity: 1;
+}
+
+.bannerDismiss:focus-visible {
+  opacity: 1;
+  outline: 1px solid var(--danger);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+
+.scopeBadge {
+  flex: 0 0 auto;
+  font-size: 10px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--border);
+  color: var(--text-dim);
+}
+
+.properties {
+  font-family: var(--mono);
+  line-height: 1.6;
+}
+
+.emptyState {
+  color: var(--text-dim);
+}
+
+.valContainer {
+  display: inline-block;
+}
+
+.valToggle {
+  cursor: pointer;
+  color: var(--text-dim);
+}
+
+.valToggle:hover {
+  color: var(--accent);
+}
+
+.valToggleStatic {
+  cursor: default;
+}
+
+.valToggleStatic:hover {
+  color: var(--text-dim);
+}
+
+.valToggle:focus-visible,
+.valEditable:focus-visible,
+.valRawBtn:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+
+.valEntries {
+  margin-left: 16px;
+  border-left: 1px solid var(--border);
+  padding-left: 8px;
+}
+
+.valEntry {
+  white-space: pre-wrap;
+  word-break: break-word;
+  border-radius: 3px;
+}
+
+.valEntryFlash {
+  animation: ng1ValueFlash 900ms ease-out;
+}
+
+@keyframes ng1ValueFlash {
+  0% {
+    background: var(--accent-bg);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+.valKey {
+  color: var(--text-dim);
+}
+
+.valNull,
+.valUndefined {
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.valString {
+  color: var(--val-string);
+}
+
+.valNumber,
+.valBoolean {
+  color: var(--val-number);
+}
+
+.valEmpty {
+  color: var(--text-dim);
+}
+
+.valSentinel {
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.valEditable {
+  cursor: text;
+  border-bottom: 1px dashed transparent;
+}
+
+.valEditable:hover {
+  border-bottom-color: var(--accent);
+}
+
+.valEditInput {
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  border-radius: 3px;
+  padding: 0 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  width: 140px;
+}
+
+.valBoolEditable {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.valRawBtn {
+  margin-left: 4px;
+  cursor: pointer;
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.valRawBtn:hover {
+  color: var(--accent);
+}
+
+.valRawInput {
+  display: block;
+  margin-top: 4px;
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  border-radius: 3px;
+  padding: 6px 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  width: min(420px, 100%);
+  min-height: 90px;
+  resize: vertical;
+}
+
+.valRawInputError {
+  border-color: var(--danger);
+}
+
+.valRawError {
+  color: var(--danger);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+/* Scope-tree panel */
+
+.tree {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow: auto;
+}
+
+.treeRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.treeRow:hover {
+  background: var(--bg-alt);
+}
+
+.treeRowSelected,
+.treeRowSelected:hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.treeRow:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.treeToggle {
+  color: var(--text-dim);
+  flex: none;
+}
+
+.treeToggleHidden {
+  visibility: hidden;
+}
+
+.treeChildren {
+  margin-left: 14px;
+}
+
+/* Eval bar */
+
+.evalBar {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+  margin-top: 8px;
+}
+
+.evalRow {
+  display: flex;
+  gap: 6px;
+}
+
+.evalInputWrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.evalInput {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.evalInput:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.evalCompletions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  margin-top: 3px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  padding: 2px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.evalCompletionItem {
+  display: block;
+  padding: 3px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.evalCompletionItemActive {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.evalResult {
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+/* A live, uncommitted preview of the current input (updates as you type, like the
+ * browser console's own inline preview) — slightly dimmed so it reads as provisional. */
+.evalResultPreview {
+  opacity: 0.75;
+}
+
+.evalPreviewTag {
+  flex: none;
+  color: var(--text-dim);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0 5px;
+}
+
+.evalError {
+  color: var(--danger);
+}
+
+.evalHint {
+  margin-top: 6px;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-style: italic;
+}
+
+.evalHistory {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.evalHistoryItem {
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.evalHistoryItem:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
