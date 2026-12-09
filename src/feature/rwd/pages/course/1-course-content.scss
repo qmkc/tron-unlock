@@ -1,34 +1,88 @@
 @use 'index' as *;
 
-.course-header-container
-  .course-header-content
-  .teacher-info-header
-  .course-menu-container {
-  width: 100%;
-  max-width: 830px;
-  float: none;
-  gap: 20px;
-  justify-content: space-between;
-  padding: 0 16px;
+$module-padding: 20px;
 
-  overflow-x: auto;
-  flex-wrap: nowrap;
-  @include scrollbar();
-
-  i.course-menu-icon {
-    margin: 0 !important;
+@include below(480px) {
+  div.module .basic-info {
+    margin-left: $module-padding !important;
   }
 
-  > span {
-    display: contents;
-  }
+  .module-container {
+    .module .module-summary .duration-info a {
+      margin-right: $module-padding - 10px !important;
+    }
 
-  .course-menu-item {
-    flex: 0 0 auto;
+    .module-activities {
+      .learning-activities .learning-activity {
+        .clickable-area {
+          padding: $module-padding !important;
+
+          .activity-summary > div:first-child {
+            display: flex;
+          }
+        }
+
+        .activity-operations-container {
+          margin-right: $module-padding !important;
+        }
+      }
+    }
+  }
+}
+
+//
+
+$header-padding: 8px;
+
+.course-header-container .course-header-content {
+  padding: 14px $header-padding;
+
+  .teacher-info-header {
+    gap: 5px;
+    display: flex;
+    justify-content: space-between;
+
+    @include below(480px) {
+      flex-direction: column;
+    }
+
+    .course-menu-container {
+      width: auto;
+      float: none;
+      padding: 0 10px;
+      max-width: 830px;
+      flex: 1;
+      gap: 1rem;
+      justify-content: space-evenly;
+
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      @include scrollbar();
+
+      i.course-menu-icon {
+        margin: 0 !important;
+      }
+
+      > span {
+        display: contents;
+      }
+
+      .course-menu-item {
+        flex: 0 0 auto;
+      }
+    }
+  }
+}
+
+.course-activity-tabs .activity-tab {
+  @include below(480px) {
+    padding: 0 5px;
   }
 }
 
 .course-student-completeness {
+  padding: 15px $header-padding 10px;
+
   .study-completeness {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -41,6 +95,9 @@
 
   .study-completeness-bar {
     grid-area: bar;
+
+    width: auto !important;
+    margin-right: 0 !important;
   }
 
   .study-completeness {
@@ -52,6 +109,7 @@
     grid-area: desc;
     display: flex;
     align-items: baseline;
+    width: auto !important;
     min-width: 0;
     white-space: nowrap;
 
@@ -74,7 +132,7 @@
     justify-self: end;
   }
 
-  @media (max-width: 480px) {
+  @include below(480px) {
     .study-completeness {
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
