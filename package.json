@@ -36,9 +36,9 @@
     "p-limit": "^7.3.0",
     "sass-embedded": "^1.100.0",
     "typescript": "~6.0.3",
-    "vite": "^8.0.16",
+    "vite": "^8.4.2",
     "vite-plugin-zip-pack": "^1.2.4",
-    "vitest": "^4.1.8"
+    "vitest": "^4.1.11"
   },
   "dependencies": {
     "preact": "^10.29.2"
