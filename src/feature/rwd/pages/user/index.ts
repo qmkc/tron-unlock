@@ -34,8 +34,6 @@ export const userPageRules: ResponsivePageRule[] = [
     {
       css: userSettingsCssModule,
       apply() {
-        // TODO check change-name RWD (wait dev hook api or force edit angular scope)
-
         const observers: ResizeObserver[] = [];
         const bound = new WeakSet<Element>();
 
