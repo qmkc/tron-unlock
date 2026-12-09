@@ -1,0 +1,122 @@
+@use 'index' as *;
+
+$header-padding: 8px;
+
+.course-header-container .course-header-content {
+  padding: 14px $header-padding;
+
+  .teacher-info-header {
+    gap: 5px;
+    display: flex;
+    justify-content: space-between;
+
+    @include below(480px) {
+      flex-direction: column;
+    }
+
+    .course-menu-container {
+      width: auto;
+      float: none;
+      padding: 0 10px;
+      max-width: 830px;
+      flex: 1;
+      gap: 1rem;
+      justify-content: space-evenly;
+
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      @include scrollbar();
+
+      i.course-menu-icon {
+        margin: 0 !important;
+      }
+
+      > span {
+        display: contents;
+      }
+
+      .course-menu-item {
+        flex: 0 0 auto;
+      }
+    }
+  }
+}
+
+.course-info {
+  .course-activity-tabs .activity-tab {
+    @include below(480px) {
+      padding: 0 5px;
+    }
+  }
+
+  .course-activity-tabs-container .course-student-completeness {
+    padding: 15px $header-padding 10px;
+
+    .study-completeness {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'bar  bar'
+        'desc btn';
+      align-items: center;
+      gap: 8px 16px;
+    }
+
+    .study-completeness-bar {
+      grid-area: bar;
+
+      width: auto !important;
+      margin-right: 0 !important;
+    }
+
+    .study-completeness {
+      width: 100%;
+      max-width: 1080px;
+    }
+
+    .description {
+      grid-area: desc;
+      display: flex;
+      align-items: baseline;
+      width: auto !important;
+      min-width: 0;
+      white-space: nowrap;
+
+      > [ng-bind='courseStudy.completeness'] {
+        margin-inline-start: 0.25em;
+      }
+
+      .activity-title {
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-inline-start: 0.25em;
+      }
+    }
+
+    .study.right {
+      grid-area: btn;
+      float: none;
+      justify-self: end;
+    }
+
+    @include below(480px) {
+      .study-completeness {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+          'bar'
+          'desc'
+          'btn';
+      }
+
+      .study.right {
+        justify-self: stretch;
+
+        .button {
+          width: 100%;
+        }
+      }
+    }
+  }
+}

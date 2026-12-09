@@ -2,7 +2,7 @@ import type { Feature } from '@/core';
 import type { HotCssModule } from '@/utils/dom/style';
 import type { MaybeArray } from '@/utils/type';
 
-import type { LayoutWidgetId } from './shared/widgets';
+import type { LayoutWidgetId } from './shared/widgets/ids';
 
 export interface ResponsiveVariant {
   /**
@@ -31,7 +31,7 @@ export interface ResponsiveVariant {
 }
 
 export interface LayoutWidget extends ResponsiveVariant {
-  /** Id this widget's rule registers under - see shared/widgets's `LAYOUT_WIDGET`. */
+  /** Id this widget's rule registers under - see shared/widgets/ids's `LAYOUT_WIDGET`. */
   id: LayoutWidgetId;
 }
 

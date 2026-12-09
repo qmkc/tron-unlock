@@ -12,6 +12,10 @@
           "dashboard-sidebar": {
             "name": "側邊選單收合",
             "description": "小螢幕下把左側側邊選單收合成可開關的抽屜。"
+          },
+          "course-header": {
+            "name": "課程頂部版面調整",
+            "description": "調整課程頁面頂部（課程選單、活動分頁）在小螢幕下的版面排列，套用於所有 /course/xxx 子頁面。"
           }
         }
       },

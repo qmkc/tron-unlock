@@ -1,8 +1,8 @@
 import * as sidebarCssModule from './sidebar.scss?inline&hot';
-import type { LayoutWidget } from '../../types';
-import { createRwdDrawer } from '../components/menu-open';
-import { whenPresent } from '../detect';
-import { LAYOUT_WIDGET } from '../widgets';
+import type { LayoutWidget } from '../../../types';
+import { createRwdDrawer } from '../../components/menu-open';
+import { whenPresent } from '../../detect';
+import { LAYOUT_WIDGET } from '../ids';
 
 export const dashboardSidebarWidget: LayoutWidget = {
   id: LAYOUT_WIDGET.dashboardSidebar,

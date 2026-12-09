@@ -8,7 +8,7 @@ import type {
 import rwdI18n from './_i18n.json';
 import { createResponsiveFeature } from './engine';
 import { rules } from './pages';
-import { createLayoutRules } from './shared/rules';
+import { createLayoutRules } from './shared/widgets/registry';
 
 export type RwdI18nType = typeof rwdI18n;
 export type RwdGroupI18nType = RwdI18nType['zh_TW']['groups'];

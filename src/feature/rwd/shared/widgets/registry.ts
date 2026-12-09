@@ -1,8 +1,9 @@
+import { courseHeaderWidget } from './course-header';
 import { headerNavWidget } from './header';
 import { popupAreaWidget } from './popup-area';
 import { dashboardSidebarWidget } from './sidebar';
-import { simpleRoute } from '../engine';
-import type { LayoutWidget, ResponsivePageRule } from '../types';
+import { simpleRoute } from '../../engine';
+import type { LayoutWidget, ResponsivePageRule } from '../../types';
 
 /**
  * Registry of shared layout widgets - add a new widget folder (its own
@@ -13,6 +14,7 @@ const layoutWidgets: LayoutWidget[] = [
   headerNavWidget,
   popupAreaWidget,
   dashboardSidebarWidget,
+  courseHeaderWidget,
 ];
 
 /**
